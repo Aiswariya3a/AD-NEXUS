@@ -1,0 +1,14 @@
+room_id,name,kind,type,type_source,purpose,purpose_source,max_capacity,selectable,selectable_source,restricted,notes
+cohort-a,Cohort A,room,Cohort workspace,inferred-from-name,Student workstations in hub-wall bays,inferred-from-photo,,yes,proposed,,Contains BenQ B1 with a dais (in front of it); windows W1 W11 W12
+cohort-b,Cohort B,room,Cohort workspace,inferred-from-name,,,,yes,proposed,,No photos; contains BenQ B2 with a dais; windows W2 W13 W14
+cohort-c,Cohort C,room,Cohort workspace,inferred-from-name,Student workstations in hub-wall bays,inferred-from-photo,,yes,proposed,,Boundary = inside its half-height walls only (user); B3 faces it from the common area
+genai-head-cabin,GenAI Head Cabin,room,Cabin,inferred-from-name,,,,yes,proposed,,No photos; glass entrance wall and alcove wall; solid back and west walls (user)
+alcove,Alcove,room,Faculty workspace,user,Faculty workspace,user,,yes,proposed,,No formal name; label chosen by user; open on the Cohort C side; no photos
+conference-room,Conference Room,room,Meeting room,inferred-from-name,Meetings,inferred-from-photo,,yes,proposed,,Striped frosted glass walls; racetrack table; BenQ B5 (no dais); RTX PC on corner table
+sindhanai-studio,SindhanAI Studio,room,Studio,inferred-from-name,Training / workshop sessions with bench desks facing a wall display,inferred-from-photo,,yes,proposed,,Carpet floor; BenQ B4 (no dais); solid walls
+network-room,Network Room,room,Network room,inferred-from-name,Houses a network rack,user,,yes,proposed,,No photos; translucent glass on two sides (user)
+ahc-room,AHC Room,room,,,,,,yes,proposed,,"No photos, no furniture drawn; meaning of AHC not yet given"
+common-area,Central shared circulation area,circulation,Shared circulation,user,,,,no,proposed,,Includes the entrance-wall workstation row and B3 (the AD NEXUS screen) with its dais
+central-corridor,Central corridor,circulation,Shared circulation,user,,,,no,proposed,,Between Cohort A and Cohort B; leads from the main entrance to the emergency exit
+annex-passage,Annex passage,circulation,Shared circulation,user,,,,no,proposed,,Common passage beside the GenAI Head Cabin / Alcove / Conference Room (user)
+network-ahc-passage,Network/AHC passage,circulation,Shared circulation,plan,,,,no,proposed,,Serves the Network Room and AHC Room doors

@@ -1,0 +1,10 @@
+# Reference photos of the rooms (some show people): kept local only, not committed (user, 2026-12-06)
+/floor plan/Images/
+
+# Python caches from the floor-plan tools
+__pycache__/
+*.pyc
+
+# OS / editor files
+.DS_Store
+Thumbs.db

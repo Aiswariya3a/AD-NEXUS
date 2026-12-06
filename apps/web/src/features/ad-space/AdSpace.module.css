@@ -1,0 +1,149 @@
+/* Sizes use clamp() so controls stay large on the 4K touchscreen and usable on a laptop. Colours are provisional (see theme.ts). */
+.root {
+  position: fixed;
+  inset: 0;
+  background: #05080f;
+  color: #eef4ff;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+.header {
+  z-index: 200; /* above the room labels (z-index 100) */
+  position: absolute;
+  top: clamp(16px, 2vw, 48px);
+  left: clamp(16px, 2vw, 48px);
+  pointer-events: none;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(28px, 2.4vw, 72px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.note {
+  margin: 0.4em 0 0;
+  font-size: clamp(13px, 0.8vw, 24px);
+  color: #9fb1cc;
+}
+
+.controls {
+  z-index: 200; /* above the room labels (z-index 100) */
+  position: absolute;
+  bottom: clamp(16px, 2vw, 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: clamp(8px, 0.8vw, 24px);
+}
+
+.button {
+  min-width: clamp(56px, 4vw, 120px);
+  min-height: clamp(56px, 4vw, 120px);
+  padding: 0 clamp(14px, 1.2vw, 36px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: clamp(16px, 1vw, 30px);
+  color: #eef4ff;
+  text-decoration: none;
+  background: rgba(16, 32, 60, 0.72);
+  border: 1px solid rgba(91, 160, 255, 0.45);
+  border-radius: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.button:active {
+  background: rgba(37, 99, 235, 0.55);
+}
+
+.button:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 3px;
+}
+
+.buttonActive {
+  background: rgba(37, 99, 235, 0.55);
+  border-color: #67e8f9;
+}
+
+.panel {
+  z-index: 200; /* above the room labels (z-index 100) */
+  position: absolute;
+  top: clamp(16px, 2vw, 48px);
+  right: clamp(16px, 2vw, 48px);
+  width: clamp(260px, 18vw, 560px);
+  padding: clamp(16px, 1.2vw, 36px);
+  background: rgba(12, 24, 46, 0.82);
+  border: 1px solid rgba(91, 160, 255, 0.45);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: clamp(22px, 1.5vw, 46px);
+}
+
+.panelMeta {
+  margin: 0.5em 0 0;
+  font-size: clamp(15px, 0.95vw, 28px);
+  color: #cfe0ff;
+}
+
+.panelNote {
+  margin: 0.8em 0 0;
+  font-size: clamp(13px, 0.8vw, 24px);
+  color: #9fb1cc;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: clamp(16px, 1.1vw, 32px);
+  color: #cfe0ff;
+  text-align: center;
+  padding: 2em;
+}
+
+.labels {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none; /* only the labels themselves take touches; drags on the model pass through */
+  overflow: hidden;
+}
+
+.roomLabel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden; /* shown once the first frame has placed it */
+  pointer-events: auto;
+  font: inherit;
+  font-size: clamp(12px, 0.75vw, 24px);
+  white-space: nowrap;
+  color: #eef4ff;
+  padding: 0.35em 0.7em;
+  background: rgba(10, 20, 40, 0.7);
+  border: 1px solid rgba(91, 160, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.roomLabelSelected {
+  background: rgba(37, 99, 235, 0.75);
+  border-color: #67e8f9;
+}
