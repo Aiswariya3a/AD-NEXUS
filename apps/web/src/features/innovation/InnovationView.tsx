@@ -194,11 +194,6 @@ export default function InnovationView() {
                   </span>
                   <span className={styles.cardInfo}>
                     <span className={styles.cardTitle}>{p.title}</span>
-                    {p.video && (
-                      <span className={styles.cardMedia}>
-                        <PlayIcon /> Demo video
-                      </span>
-                    )}
                   </span>
                 </button>
               ))}
@@ -378,14 +373,6 @@ function Media({ project: p, play }: { project: Project; play: boolean }) {
     // eslint-disable-next-line @next/next/no-img-element -- pre-sized local stills
     return <img className={styles.media} src={p.image} alt="" loading="lazy" decoding="async" />;
   return <ProjectArt seed={p.teamId} title={p.title} className={styles.media} />;
-}
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-      <path d="M8 5.5v13l10.5-6.5z" />
-    </svg>
-  );
 }
 
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);

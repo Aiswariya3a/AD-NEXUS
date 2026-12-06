@@ -265,20 +265,6 @@
     0 0 24px rgba(59, 156, 255, 0.5);
 }
 
-.cardMedia {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  font-size: clamp(10px, 0.62vw, 18px);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--cyan);
-}
-.cardMedia svg {
-  width: 1.2em;
-  height: 1.2em;
-}
-
 /* ---------------------------------------------------------------- hint */
 .hint {
   position: absolute;
