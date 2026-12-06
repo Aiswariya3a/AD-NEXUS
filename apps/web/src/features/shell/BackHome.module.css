@@ -1,0 +1,85 @@
+/* The Home control for every module (SPEC 4.3, DESIGN: a persistent, recognisable Home control). */
+.back {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: clamp(12px, 0.75vw, 22px);
+  letter-spacing: 0.08em;
+}
+
+.backRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: calc(var(--touch-target) * 0.26);
+  color: #bfe3ff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgba(59, 156, 255, 0.5) 0%, rgba(29, 78, 216, 0.4) 45%, rgba(8, 18, 36, 0.92) 100%);
+  border: 2px solid rgba(103, 232, 249, 0.75);
+  box-shadow:
+    0 0 clamp(12px, 1vw, 30px) rgba(59, 156, 255, 0.5),
+    inset 0 0 12px rgba(103, 232, 249, 0.3);
+  transition:
+    transform 160ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.backRing svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* a thin HUD arc turning round the back button, as on the homepage symbols */
+.backRing::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: rgba(103, 232, 249, 0.7);
+  border-left-color: rgba(59, 156, 255, 0.35);
+  will-change: transform;
+  animation: spin 7s linear infinite;
+}
+
+.backLabel {
+  color: var(--text-muted);
+}
+
+.back:active .backRing {
+  transform: scale(0.93);
+}
+
+@media (hover: hover) {
+  .back:hover .backRing {
+    box-shadow:
+      0 0 clamp(18px, 1.5vw, 44px) rgba(59, 156, 255, 0.75),
+      inset 0 0 14px rgba(103, 232, 249, 0.4);
+  }
+}
+
+.back:focus-visible {
+  outline: none;
+}
+.back:focus-visible .backRing {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 10px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backRing::after {
+    animation: none;
+  }
+}

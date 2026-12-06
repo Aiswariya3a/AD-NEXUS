@@ -328,10 +328,17 @@ These are provisional examples only. Final grouping must be based on the actual 
 - Only show fields for which content exists.
 - Do not claim a demo is functional unless a working demo has been provided and verified.
 
+### Decisions recorded 2026-12-06 (user)
+- **Source:** the project inventory comes from the AD student-profile project records, curated by the master in `data/AD Innovation - projects.csv` (kept out of git) and built by `npm run content:innovation`.
+- **Default shortlist:** the 30 projects that reached phase 3 (proof of concept) with a repository link and a video. The master changes "show", "featured" and "order" per row.
+- **Contributors:** student names only. No roll numbers, emails or photos.
+- **Links:** web addresses (code, demo) are shown as text and are not followed, so the kiosk never leaves AD NEXUS. Only GitHub/GitLab repositories count as code; Drive or Docs links are left out.
+
 ## 7.5 Publications
 - Publications appear alongside projects in AD Innovation.
 - Adapt the presentation to include abstract, methodology, findings, publication metadata, and links where supplied.
 - No separate research assistant module.
+- *Updated 2026-12-06 (user):* publications are hidden until the master marks one as published, with its venue. Papers still in progress are never shown.
 
 ## 7.6 AD Space integration
 *Superseded 2026-12-06 (user):* AD Space has no Projects layer (§8.4), so projects are presented only in AD Innovation. The earlier text said the AD Space Projects layer could show project title, thumbnail, short description and contributors, with “Explore Project” opening AD Innovation.

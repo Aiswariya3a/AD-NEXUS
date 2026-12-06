@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion, useWebGL } from "@/lib/browser";
 import type { SceneModel } from "./geometry/build";
@@ -10,6 +9,7 @@ import type { AdSpaceGeometry } from "./geometry/types";
 import type { CameraCommand } from "./scene/AdSpaceScene";
 import { loadSpaceContent } from "./content/load";
 import { EMPTY_CONTENT, type LayerId, type SpaceContent } from "./content/types";
+import BackHome from "../shell/BackHome";
 import Icon from "./ControlIcon";
 import RoomPanel from "./RoomPanel";
 import styles from "./AdSpace.module.css";
@@ -150,12 +150,7 @@ export default function AdSpaceView() {
       )}
 
       <header className={styles.header}>
-        <Link href="/" className={styles.back} aria-label="Back to the AD NEXUS home screen">
-          <span className={styles.backRing} aria-hidden="true">
-            <Icon name="back" />
-          </span>
-          <span className={styles.backLabel}>Home</span>
-        </Link>
+        <BackHome />
         <div className={styles.heading}>
           <h1 className={styles.title}>AD Space</h1>
           {state.kind === "ready" && (

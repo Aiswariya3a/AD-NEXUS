@@ -47,3 +47,16 @@ Sources, outside the app and not committed:
 
 The script lists every problem it finds and skips bad rows. A failed run leaves the last good content in place. Without the content file, AD Space still works and each layer says that nothing has been supplied.
 
+## AD Innovation content
+
+The wall reads `public/content/innovation.json`. It is generated, and ignored by git. Build it with `npm run content:innovation`.
+
+Sources, outside the app and not committed:
+- `data/AD Innovation - projects.csv`: one row per project. The master sets "show", "featured", "order" and "domain", and edits the texts.
+- `data/AD Innovation - publications.csv`: shown only when marked published, with a venue.
+- `data/project-videos/`: the phase 3 demo videos, downloaded from SharePoint and kept with their original file names (any sub-folders). Each video is matched to its project by the file name in the projects file.
+
+For each video, ffmpeg makes a still for the card, a 7-second silent loop (played by featured cards and by the card in the wall's rotating spotlight), and a compressed demo of at most 1080p for the presentation. Everything is 16:9, like the cards: a video of another shape is fitted over a blurred copy of itself. The results are cached in `data/.innovation-media/` and re-encoded only when the source changes or `MEDIA_VERSION` in the script is raised. Set `FFMPEG` if ffmpeg is not on the PATH. A project without a video gets generated cover art (`ProjectArt`).
+
+Showcase films replace uploads that don't show the work well, such as phone recordings of a screen, code editors or placeholder slides. They are a HyperFrames project in `data/showcase/`: one 20-second template (`index.html`) and one row of text per project in `rows.json`, condensed from that team's own entries in the projects file. Where the upload has usable footage, a 6-second clip of it (`assets/<team id>-demo.mp4`, set as the row's `demo`) plays on a screen beside the idea, captioned as the team's own demo. Leave `demo` empty when the footage is unsuitable, for example when it shows people's faces. Render them with HyperFrames' batch render into `data/showcase/renders/<team id>.mp4`. A render there replaces that team's upload the next time `npm run content:innovation` runs; delete it to go back to the upload.
+

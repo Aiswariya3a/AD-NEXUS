@@ -1,0 +1,702 @@
+/* Provisional values (DESIGN.md §16); colours from the tokens in globals.css. Only transform and opacity animate. */
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(29, 78, 216, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, #081426 0%, var(--background) 75%);
+  touch-action: manipulation;
+}
+
+/* a perspective grid floor and scanlines behind the wall */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 60%, rgba(5, 8, 15, 0.9)),
+    repeating-linear-gradient(to bottom, rgba(103, 232, 249, 0.025) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(59, 156, 255, 0.06) 0 1px, transparent 1px 80px),
+    repeating-linear-gradient(0deg, rgba(59, 156, 255, 0.06) 0 1px, transparent 1px 80px);
+  mask: radial-gradient(ellipse at 50% 60%, #000 30%, transparent 75%);
+}
+
+/* ---------------------------------------------------------------- header */
+.header {
+  z-index: 20;
+  position: absolute;
+  top: var(--space-edge);
+  left: var(--space-edge);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(14px, 1.2vw, 36px);
+}
+
+.heading {
+  padding-top: calc(var(--touch-target) * 0.12);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(26px, 2.2vw, 68px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-shadow:
+    0 0 14px rgba(59, 156, 255, 0.6),
+    0 0 34px rgba(59, 156, 255, 0.25);
+  animation: rise 700ms var(--ease-out) both;
+}
+
+.subtitle {
+  margin: 0.45em 0 0;
+  font-size: clamp(13px, 0.85vw, 26px);
+  color: var(--text-muted);
+  animation: fadeIn 900ms var(--ease-out) 300ms both;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2em;
+  text-align: center;
+  font-size: clamp(16px, 1.1vw, 32px);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- wall */
+.viewport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--space-edge) + var(--touch-target) + 64px);
+  bottom: calc(var(--space-edge) + 72px);
+  overflow: hidden;
+  touch-action: pan-y; /* horizontal swipes move the wall */
+  container-type: size; /* the cards are sized from the wall's height */
+  mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  perspective: 2400px;
+}
+
+.track {
+  display: flex;
+  column-gap: var(--gap);
+  height: 100%;
+  padding-left: var(--space-edge);
+  will-change: transform;
+  --gap: clamp(14px, 1.1vw, 34px);
+  --row: calc((100% - var(--gap)) / 2);
+}
+
+.wall {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column dense;
+  grid-template-rows: repeat(2, 1fr);
+  /* every card is 16:9, like every picture and video on it: two rows of the wall's height */
+  grid-auto-columns: calc((100cqh - var(--gap)) / 2 * 16 / 9);
+  gap: var(--gap);
+  height: 100%;
+}
+
+.card {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: #061226;
+  border: 1px solid rgba(91, 160, 255, 0.3);
+  border-radius: clamp(14px, 1vw, 28px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(165, 243, 252, 0.08);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    border-color 200ms ease-out,
+    box-shadow 250ms ease-out,
+    transform 200ms ease-out;
+  animation: cardIn 800ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* the picture fills the card: demo still or loop, else generated art */
+.media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* the spotlit card: its demo loop plays, its edge lights up, and a bar shows how long it stays lit */
+.spot {
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 0 1px rgba(103, 232, 249, 0.55),
+    0 0 clamp(24px, 2.2vw, 70px) rgba(59, 156, 255, 0.65),
+    0 12px 40px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.6s var(--ease-out), border-color 0.6s var(--ease-out);
+}
+.spotBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(3px, 0.25vw, 8px);
+  background: linear-gradient(90deg, var(--cyan), var(--accent));
+  box-shadow: 0 0 12px var(--cyan);
+  transform-origin: 0 50%;
+  animation: spotRun 7s linear both;
+  z-index: 2;
+}
+@keyframes spotRun {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* darkens the bottom for the title, and tints the picture into the holographic palette */
+.cardShade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(3, 8, 18, 0.95) 0%, rgba(3, 8, 18, 0.55) 38%, transparent 65%),
+    linear-gradient(160deg, rgba(59, 156, 255, 0.12), transparent 50%);
+  pointer-events: none;
+}
+
+/* a light sweep across the glass, drawn by transform only */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(165, 243, 252, 0.1), transparent);
+  transform: translateX(-100%) rotate(12deg);
+  animation: sweep 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.featured {
+  grid-row: span 2;
+  grid-column: span 2;
+  border-color: rgba(103, 232, 249, 0.6);
+  box-shadow:
+    0 0 clamp(18px, 1.6vw, 50px) rgba(59, 156, 255, 0.4),
+    0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.card:active {
+  transform: scale(0.97);
+}
+.card:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.cardOn {
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 0 1px rgba(103, 232, 249, 0.4),
+    0 0 clamp(18px, 1.6vw, 50px) rgba(59, 156, 255, 0.6);
+}
+
+.cardTop {
+  position: absolute;
+  top: clamp(10px, 0.8vw, 24px);
+  left: clamp(10px, 0.8vw, 24px);
+  right: clamp(10px, 0.8vw, 24px);
+  display: flex;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+
+.badge,
+.domain {
+  padding: 0.2em 0.7em;
+  font-size: clamp(10px, 0.62vw, 18px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 999px;
+}
+.badge {
+  color: #05101f;
+  background: var(--cyan);
+  font-weight: 600;
+}
+.domain {
+  color: #eaf6ff;
+  background: rgba(3, 8, 18, 0.6);
+  border: 1px solid rgba(103, 232, 249, 0.4);
+}
+
+.cardInfo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: clamp(14px, 1.1vw, 32px);
+}
+
+.cardTitle {
+  font-size: clamp(16px, 1.05vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.featured .cardTitle {
+  font-size: clamp(24px, 1.9vw, 60px);
+  -webkit-line-clamp: 3;
+  text-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.8),
+    0 0 24px rgba(59, 156, 255, 0.5);
+}
+
+.cardMedia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: clamp(10px, 0.62vw, 18px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.cardMedia svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* ---------------------------------------------------------------- hint */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 3.6vh, 84px);
+  transform: translateX(-50%);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 0.8vw, 24px);
+  white-space: nowrap;
+  font-size: clamp(12px, 0.78vw, 24px);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #bfe3ff;
+  text-shadow: 0 0 12px rgba(59, 156, 255, 0.7);
+  pointer-events: none;
+  animation: fadeIn 900ms var(--ease-out) 1200ms both;
+}
+.hintLine {
+  width: clamp(48px, 5vw, 150px);
+  height: 1px;
+  background: linear-gradient(to left, rgba(103, 232, 249, 0.8), transparent);
+}
+.hintLineEnd {
+  background: linear-gradient(to right, rgba(103, 232, 249, 0.8), transparent);
+}
+
+/* ---------------------------------------------------------------- preview */
+.preview {
+  z-index: 30;
+  position: absolute;
+  right: var(--space-edge);
+  bottom: var(--space-edge);
+  width: clamp(340px, 28vw, 840px);
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(14, 30, 58, 0.96), rgba(6, 14, 30, 0.97));
+  border: 1px solid rgba(103, 232, 249, 0.4);
+  border-radius: clamp(16px, 1.2vw, 32px);
+  box-shadow:
+    0 16px 60px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(59, 156, 255, 0.25);
+  animation: slideIn 360ms var(--ease-out) both;
+}
+
+.previewMedia {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #061226;
+}
+.previewMedia::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(6, 14, 30, 0.97), transparent 45%);
+}
+
+.previewBody {
+  position: relative;
+  margin-top: -2.2em;
+  padding: 0 clamp(20px, 1.6vw, 48px) clamp(20px, 1.6vw, 48px);
+}
+
+.heroArt {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  border-radius: clamp(12px, 0.9vw, 26px);
+  border: 1px solid rgba(103, 232, 249, 0.35);
+}
+
+.close {
+  z-index: 2;
+  position: absolute;
+  top: clamp(12px, 0.9vw, 28px);
+  right: clamp(12px, 0.9vw, 28px);
+  width: calc(var(--touch-target) * 0.7);
+  height: calc(var(--touch-target) * 0.7);
+  padding: calc(var(--touch-target) * 0.18);
+  color: #cfe0ff;
+  background: rgba(59, 156, 255, 0.12);
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.close svg,
+.barButton svg {
+  width: 100%;
+  height: 100%;
+}
+
+.kicker {
+  margin: 0;
+  font-size: clamp(11px, 0.68vw, 20px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.previewTitle {
+  margin: 0.35em 0 0;
+  font-size: clamp(22px, 1.6vw, 50px);
+  line-height: 1.15;
+  text-shadow: 0 0 16px rgba(59, 156, 255, 0.5);
+}
+
+.previewFor {
+  margin: 0.6em 0 0;
+  font-size: clamp(13px, 0.82vw, 25px);
+  color: var(--text-muted);
+}
+
+.previewText {
+  margin: 0.8em 0 0;
+  font-size: clamp(14px, 0.92vw, 28px);
+  line-height: 1.5;
+  color: #dbe7ff;
+}
+
+.previewTeam {
+  margin: 0.9em 0 0;
+  font-size: clamp(12px, 0.75vw, 23px);
+  color: #cfe0ff;
+}
+
+.open {
+  margin-top: 1.2em;
+  width: 100%;
+  min-height: var(--touch-target);
+  font: inherit;
+  font-size: clamp(14px, 0.9vw, 28px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.85), rgba(59, 156, 255, 0.85));
+  border: 1px solid var(--cyan);
+  border-radius: 999px;
+  box-shadow: 0 0 24px rgba(59, 156, 255, 0.5);
+  cursor: pointer;
+}
+.open:active,
+.close:active,
+.barButton:active {
+  transform: scale(0.96);
+}
+.open:focus-visible,
+.close:focus-visible,
+.barButton:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- full-screen presentation */
+.present {
+  z-index: 50;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 70% 0%, rgba(59, 156, 255, 0.22), transparent 55%),
+    linear-gradient(180deg, #081426, var(--background));
+  animation: presentIn 480ms var(--ease-out) both;
+}
+
+.presentScan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(103, 232, 249, 0.07), transparent);
+  height: 16vh;
+  will-change: transform;
+  animation: scan 1.1s var(--ease-out) 1 both;
+}
+
+.presentBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-edge) var(--space-edge) 0;
+}
+
+.stepper {
+  display: flex;
+  gap: clamp(10px, 0.8vw, 24px);
+}
+
+.barButton {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: calc(var(--touch-target) * 0.8);
+  min-width: calc(var(--touch-target) * 0.8);
+  padding: 0 1.1em;
+  font: inherit;
+  font-size: clamp(13px, 0.82vw, 25px);
+  color: #cfe0ff;
+  background: rgba(59, 156, 255, 0.12);
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.barButton svg {
+  width: clamp(18px, 1.1vw, 34px);
+  height: clamp(18px, 1.1vw, 34px);
+  flex: none;
+}
+
+.presentBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(20px, 2vw, 64px) var(--space-edge) var(--space-edge);
+}
+
+.presentHead {
+  max-width: min(1600px, 78vw);
+  animation: rise 700ms var(--ease-out) 100ms both;
+}
+
+.presentTitle {
+  margin: 0.3em 0 0;
+  font-size: clamp(32px, 3vw, 96px);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 20px rgba(59, 156, 255, 0.55),
+    0 0 50px rgba(59, 156, 255, 0.2);
+}
+
+.presentFor {
+  max-width: 90ch;
+  margin: 0.7em 0 0;
+  font-size: clamp(15px, 1vw, 32px);
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.presentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(20px, 2.4vw, 80px);
+  margin-top: clamp(24px, 2.4vw, 72px);
+}
+
+.presentMain,
+.presentSide {
+  display: grid;
+  gap: clamp(16px, 1.4vw, 44px);
+  align-content: start;
+}
+
+.block {
+  padding: clamp(16px, 1.3vw, 40px);
+  background: rgba(10, 22, 44, 0.7);
+  border: 1px solid rgba(91, 160, 255, 0.22);
+  border-left: 3px solid var(--accent);
+  border-radius: clamp(12px, 0.9vw, 26px);
+  animation: rise 600ms var(--ease-out) both;
+}
+.block h3 {
+  margin: 0 0 0.6em;
+  font-size: clamp(12px, 0.72vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.block p {
+  margin: 0;
+  font-size: clamp(15px, 1vw, 31px);
+  line-height: 1.6;
+  color: #dbe7ff;
+}
+
+.video {
+  width: 100%;
+  border-radius: clamp(12px, 0.9vw, 26px);
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  background: #000;
+}
+
+.chips,
+.team {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+}
+.chips li {
+  padding: 0.25em 0.75em;
+  font-size: clamp(12px, 0.78vw, 24px);
+  color: #cfe0ff;
+  background: rgba(59, 156, 255, 0.14);
+  border: 1px solid rgba(103, 232, 249, 0.3);
+  border-radius: 999px;
+}
+.team {
+  display: grid;
+  gap: 0.45em;
+  font-size: clamp(14px, 0.92vw, 28px);
+}
+
+.resource {
+  display: grid;
+  gap: 0.15em;
+  margin: 0 0 0.8em !important;
+  word-break: break-all;
+}
+.resource span {
+  font-size: clamp(11px, 0.66vw, 20px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- publications */
+.publications {
+  position: absolute;
+  right: var(--space-edge);
+  top: var(--space-edge);
+  max-width: clamp(280px, 22vw, 640px);
+}
+.pubHeading {
+  margin: 0 0 0.5em;
+  font-size: clamp(12px, 0.72vw, 22px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.publications ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6em;
+}
+.pubTitle {
+  margin: 0;
+  font-size: clamp(13px, 0.85vw, 26px);
+}
+.pubMeta {
+  margin: 0.1em 0 0;
+  font-size: clamp(11px, 0.68vw, 20px);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotateX(18deg) scale(0.94);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+@keyframes presentIn {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(-20vh);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+@keyframes sweep {
+  0%,
+  70% {
+    transform: translateX(-100%) rotate(12deg);
+  }
+  100% {
+    transform: translateX(450%) rotate(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .subtitle,
+  .card,
+  .card::after,
+  .hint,
+  .preview,
+  .present,
+  .presentScan,
+  .presentHead,
+  .block {
+    animation: none;
+  }
+}
+
+@media (max-aspect-ratio: 4/3) {
+  .presentGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

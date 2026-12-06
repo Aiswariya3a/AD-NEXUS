@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, w
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp"; // installed with Next.js (image optimisation); used here only to resize photos
+import { col, list, parseCsv, slug, titleCase, yes } from "./lib/csv.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const DATA = resolve(here, "../../../data");
@@ -23,53 +24,6 @@ const PHOTO_SIZE = 360; // px; shown at most ~180 CSS px on the 4K panel at 2x
 
 const problems = [];
 const note = (msg) => problems.push(msg);
-
-// ---------------------------------------------------------------- CSV
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let cell = "";
-  let quoted = false;
-  text = text.replace(/^﻿/, "");
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') {
-        cell += '"';
-        i++;
-      } else if (c === '"') quoted = false;
-      else cell += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") {
-      row.push(cell);
-      cell = "";
-    } else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = "";
-    } else cell += c;
-  }
-  if (cell !== "" || row.length) rows.push([...row, cell]);
-  const [header, ...body] = rows.filter((r) => r.some((c) => c.trim() !== ""));
-  return body.map((r) => Object.fromEntries(header.map((h, i) => [h.trim().toLowerCase(), (r[i] ?? "").trim()])));
-}
-
-/** Value of the first column whose header starts with `prefix` (headers carry hints in brackets). */
-const col = (row, prefix) => {
-  const key = Object.keys(row).find((k) => k.startsWith(prefix));
-  return key ? row[key] : "";
-};
-const yes = (v) => !/^no$/i.test(v.trim());
-const slug = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const titleCase = (s) =>
-  s === s.toUpperCase() ? s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()) : s; // "REVATHI S" -> "Revathi S"
-const list = (s) =>
-  s
-    .split(/[,;]/)
-    .map((x) => x.trim())
-    .filter(Boolean);
 
 // ---------------------------------------------------------------- GitHub (public profiles only)
 const githubUser = (url) => /^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9-]+)\/?$/.exec(url ?? "")?.[1] ?? null;
