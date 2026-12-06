@@ -42,3 +42,6 @@ next-env.d.ts
 
 # generated from assets/geometry by scripts/sync-geometry.mjs
 /public/geometry/
+
+# generated from data/ by scripts/build-space-content.mjs (faculty names and photos; kept out of git for now)
+/public/content/

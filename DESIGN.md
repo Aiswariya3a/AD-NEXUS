@@ -193,11 +193,10 @@ Motion must be purposeful, smooth, and not artificially delayed. Avoid long tran
 - Full-floor overview is the default.
 - Rooms are selectable; selection highlights the room and may move to a closer isometric focus.
 - Controlled zoom, pan, and limited rotation must preserve the isometric feel. *Updated 2026-12-06 (user):* free left–right rotation, tilt limited to above the floor, no panning (the model stays centred).
-- Four floating spatial layer icons:
+- Three floating spatial layer icons. *Updated 2026-12-06 (user):* the Projects layer is removed (projects live in AD Innovation), and Activities shows what is done in each space.
   1. Physical Space
   2. People
-  3. Projects
-  4. Activities
+  3. Activities
 - Multiple layers may be active simultaneously. Active icons glow. Touching an active icon deactivates it.
 - Small legend explains layer semantics.
 - Room category accents are subtle within the shared holographic palette; selected rooms receive stronger glow.

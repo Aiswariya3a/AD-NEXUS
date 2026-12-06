@@ -205,35 +205,6 @@
   }
 }
 
-.panel {
-  z-index: 200; /* above the room labels (z-index 100) */
-  position: absolute;
-  top: clamp(16px, 2vw, 48px);
-  right: clamp(16px, 2vw, 48px);
-  width: clamp(260px, 18vw, 560px);
-  padding: clamp(16px, 1.2vw, 36px);
-  background: rgba(12, 24, 46, 0.82);
-  border: 1px solid rgba(91, 160, 255, 0.45);
-  border-radius: 16px;
-}
-
-.panelTitle {
-  margin: 0;
-  font-size: clamp(22px, 1.5vw, 46px);
-}
-
-.panelMeta {
-  margin: 0.5em 0 0;
-  font-size: clamp(15px, 0.95vw, 28px);
-  color: #cfe0ff;
-}
-
-.panelNote {
-  margin: 0.8em 0 0;
-  font-size: clamp(13px, 0.8vw, 24px);
-  color: #9fb1cc;
-}
-
 .status {
   position: absolute;
   inset: 0;
@@ -252,6 +223,8 @@
   z-index: 100;
   pointer-events: none; /* only the labels themselves take touches; drags on the model pass through */
   overflow: hidden;
+  /* labels never slide under the title block */
+  clip-path: inset(calc(var(--space-edge) + var(--touch-target) + 36px) 0 0 0);
 }
 
 .roomLabel {
@@ -274,4 +247,103 @@
 .roomLabelSelected {
   background: rgba(37, 99, 235, 0.75);
   border-color: #67e8f9;
+}
+
+/* ---- room label badges for the active layers */
+.badge {
+  margin-left: 0.5em;
+  padding: 0.05em 0.5em;
+  font-size: 0.85em;
+  color: #05101f;
+  background: var(--cyan);
+  border-radius: 999px;
+}
+
+/* ---- layer controls (SPEC 8.5): glowing toggles with their own legend line */
+.layers {
+  z-index: 200;
+  position: absolute;
+  left: var(--space-edge);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1vw, 30px);
+}
+
+.layer {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 0.8vw, 24px);
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: #cfe0ff;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.layerRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: calc(var(--touch-target) * 0.27);
+  color: var(--accent);
+  border-radius: 50%;
+  background: rgba(8, 18, 36, 0.85);
+  border: 1.5px solid rgba(103, 232, 249, 0.4);
+  transition:
+    color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 220ms ease-out,
+    background 180ms ease-out,
+    transform 120ms ease-out;
+}
+.layerRing svg {
+  width: 100%;
+  height: 100%;
+}
+
+.layerText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+}
+.layerName {
+  font-size: clamp(14px, 0.9vw, 28px);
+  font-weight: 600;
+}
+.layerLegend {
+  font-size: clamp(11px, 0.68vw, 20px);
+  color: var(--text-muted);
+}
+.layerText {
+  text-shadow: 0 0 6px #05080f, 0 0 12px #05080f; /* readable over the model */
+}
+
+.layer:active .layerRing {
+  transform: scale(0.93);
+}
+.layer:focus-visible {
+  outline: none;
+}
+.layer:focus-visible .layerRing {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 6px;
+}
+
+.layerOn .layerRing {
+  color: #ffffff;
+  background: radial-gradient(circle at 50% 40%, rgba(59, 156, 255, 0.65), rgba(29, 78, 216, 0.5) 55%, rgba(8, 18, 36, 0.9));
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 clamp(14px, 1.2vw, 36px) rgba(59, 156, 255, 0.7),
+    inset 0 0 12px rgba(103, 232, 249, 0.4);
+}
+.layerOn .layerName {
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(59, 156, 255, 0.8);
 }

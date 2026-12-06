@@ -9,3 +9,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .claude/
+# Content sources with personal data (master sheet, fill-in templates)
+/data/

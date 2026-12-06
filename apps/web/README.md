@@ -30,3 +30,20 @@ Design tokens are provisional, pending the final DESIGN.md tokens:
 - shared colours and motion: `src/lib/tokens.ts`, mirrored as CSS variables in `src/app/globals.css`;
 - AD Space scene colours: `src/features/ad-space/theme.ts`;
 - module symbols: `src/features/home/ModuleIcon.tsx`, provisional until the brand work is done.
+
+## AD Space layer content
+
+The Physical Space, People and Activities layers read `public/content/space.json`. It is generated, and ignored by git:
+
+```
+npm run content:space                    # build from data/ and the saved GitHub profiles (offline)
+npm run content:space -- --fetch-github  # read each public GitHub profile first and save it to data/
+```
+
+Sources, outside the app and not committed:
+- `data/AD Space - rooms and activities.csv`
+- `data/AD Space - people.csv`
+- the team photo folder named in the people file.
+
+The script lists every problem it finds and skips bad rows. A failed run leaves the last good content in place. Without the content file, AD Space still works and each layer says that nothing has been supplied.
+

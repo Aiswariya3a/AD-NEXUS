@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "sync:geometry": "node scripts/sync-geometry.mjs",
+    "content:space": "node scripts/build-space-content.mjs",
     "predev": "npm run sync:geometry",
     "dev": "next dev",
     "prebuild": "npm run sync:geometry",

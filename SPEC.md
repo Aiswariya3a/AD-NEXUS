@@ -334,7 +334,7 @@ These are provisional examples only. Final grouping must be based on the actual 
 - No separate research assistant module.
 
 ## 7.6 AD Space integration
-The Projects layer in AD Space may show project title, thumbnail, short description, and contributors. “Explore Project” opens the corresponding full AD Innovation presentation while preserving a coherent navigation path back to AD Space.
+*Superseded 2026-12-06 (user):* AD Space has no Projects layer (§8.4), so projects are presented only in AD Innovation. The earlier text said the AD Space Projects layer could show project title, thumbnail, short description and contributors, with “Explore Project” opening AD Innovation.
 
 # 8. AD Space
 
@@ -361,7 +361,9 @@ An accurate, immersive, isometric 3D cutaway of the complete AD department floor
 - Contextual panel floats near selected room and follows its location where feasible, avoiding overlap.
 
 ## 8.4 Data layers
-All four layers are in MVP and can be activated individually or combined.
+*Updated 2026-12-06 (user):* AD Space has three layers, not four. The Projects layer is removed because projects belong to AD Innovation. The Activities layer shows what is done in each space.
+
+All three layers are in MVP and can be activated individually or combined.
 
 ### Physical Space
 - Room name.
@@ -377,22 +379,18 @@ All four layers are in MVP and can be activated individually or combined.
 - Name.
 - Designation.
 - Expertise.
-
-### Projects
-- Project title.
-- Thumbnail.
-- Short description.
-- Contributors.
-- Explore Project opens full AD Innovation presentation.
+- *Updated 2026-12-06 (user):* the People layer shows faculty only (no student details). Expertise is taken from each person's public GitHub profile (languages, repository topics, bio). The typed expertise is used only where no GitHub profile is available. Content comes from the master's fill-in files in `data/` (kept out of git), built by `npm run content:space`.
 
 ### Activities
+What is done in the space: the regular use of each room (for example classes, cohort work, training sessions or meetings).
 - Activity title.
-- Date.
-- Photographs.
 - Short description.
+- When it happens, where that is regular (for example a weekly slot).
+- Photographs, where supplied.
+- *Superseded 2026-12-06:* activities as dated one-off events. Dated events belong to AD Pulse.
 
 ## 8.5 Layer controls
-- Four spatial floating icons around the 3D model.
+- Three spatial floating icons around the 3D model (Physical Space, People, Activities).
 - Touch activates a layer; active icon glows.
 - Multiple layers may be active simultaneously.
 - Touching an active icon deactivates it.
