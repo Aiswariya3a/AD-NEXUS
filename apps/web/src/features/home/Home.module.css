@@ -1,0 +1,412 @@
+/* Values are provisional (DESIGN.md §16); colours come from the tokens in globals.css. */
+.home {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  background:
+    radial-gradient(ellipse at 50% 58%, rgba(29, 78, 216, 0.2) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, #081426 0%, var(--background) 75%);
+  touch-action: manipulation;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(2, 4, 10, 0.75) 100%),
+    repeating-linear-gradient(to bottom, rgba(103, 232, 249, 0.02) 0 1px, transparent 1px 4px);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.waiting .layer {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- orbit track and link */
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: rgba(91, 160, 255, 0.32);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 9;
+  stroke-dashoffset: 0;
+  animation: fadeIn 1400ms var(--ease-out) 700ms both; /* drawn once and kept still: no per-frame repaint */
+}
+
+.link {
+  stroke: var(--cyan);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 6;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+.linkOn {
+  opacity: 0.75;
+}
+
+
+/* ---------------------------------------------------------------- wordmark */
+.brand {
+  position: absolute;
+  top: var(--space-edge);
+  left: var(--space-edge);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: clamp(26px, 2.3vw, 72px);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-shadow:
+    0 0 14px rgba(59, 156, 255, 0.6),
+    0 0 34px rgba(59, 156, 255, 0.25);
+}
+
+.wordmark span {
+  display: inline-block;
+  animation: letterIn 700ms var(--ease-out) both;
+}
+
+@keyframes letterIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(8px);
+    text-shadow: 0 0 30px rgba(103, 232, 249, 1);
+  }
+}
+
+.department {
+  margin: 0.5em 0 0;
+  font-size: clamp(13px, 0.85vw, 26px);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  animation: fadeIn 900ms var(--ease-out) 1200ms both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- hologram button */
+.modelButton {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vh, 34vw);
+  height: min(46vh, 34vw);
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.modelButton:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.modelNote {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  text-align: center;
+  font-size: clamp(14px, 0.9vw, 28px);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- module symbols */
+.symbol {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  visibility: hidden; /* shown once the orbit has placed it */
+  will-change: transform;
+}
+
+.symbolInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 0.6vw, 18px);
+  animation: symbolIn 800ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes symbolIn {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+.symbolButton {
+  position: relative;
+  width: calc(var(--touch-target) * 1.15);
+  height: calc(var(--touch-target) * 1.15);
+  padding: calc(var(--touch-target) * 0.26);
+  display: block;
+  color: #bfe3ff;
+  background: radial-gradient(circle at 50% 40%, rgba(59, 156, 255, 0.55) 0%, rgba(29, 78, 216, 0.45) 45%, rgba(8, 18, 36, 0.9) 100%);
+  border: 2px solid rgba(103, 232, 249, 0.75);
+  box-shadow:
+    0 0 clamp(14px, 1.2vw, 36px) rgba(59, 156, 255, 0.55),
+    inset 0 0 14px rgba(103, 232, 249, 0.3);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 200ms ease-out,
+    border-color 200ms ease-out,
+    box-shadow 250ms ease-out,
+    transform 200ms ease-out;
+}
+
+.symbolButton svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px rgba(59, 156, 255, 0.6));
+}
+
+/* a thin HUD arc turning around each symbol */
+.symbolHalo {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: rgba(103, 232, 249, 0.7);
+  border-right-color: rgba(59, 156, 255, 0.35);
+  will-change: transform;
+  animation: spin 7s linear infinite;
+  pointer-events: none;
+}
+
+/* a ring that keeps pulsing outward: "touch me" */
+.symbolButton::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(103, 232, 249, 0.6);
+  will-change: transform, opacity;
+  animation: invite 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes invite {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .symbolButton:hover {
+    transform: scale(1.06);
+    border-color: var(--cyan);
+  }
+}
+
+.symbolButton:active {
+  transform: scale(0.94);
+}
+
+.symbolButton:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 12px;
+}
+
+.symbolSelected .symbolButton {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: radial-gradient(circle, rgba(59, 156, 255, 0.55) 0%, rgba(29, 78, 216, 0.35) 70%);
+  box-shadow:
+    0 0 0 1px rgba(103, 232, 249, 0.35),
+    0 0 clamp(20px, 1.8vw, 56px) rgba(59, 156, 255, 0.7),
+    inset 0 0 18px rgba(103, 232, 249, 0.35);
+}
+
+.symbolSelected .symbolHalo {
+  inset: -14px;
+  border-top-color: var(--cyan);
+  border-bottom-color: rgba(103, 232, 249, 0.5);
+  animation-duration: 2.4s;
+}
+
+/* label: shown on touch (selected) and keyboard focus; a mouse hover is only an extra */
+.symbolLabel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  padding: 0.4em 0.9em;
+  white-space: nowrap;
+  background: rgba(6, 14, 30, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  pointer-events: none; /* touches on the label fall through to the symbol's column */
+}
+
+.symbolSelected .symbolLabel {
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(59, 156, 255, 0.45);
+}
+
+.symbolName {
+  font-size: clamp(16px, 1.1vw, 34px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.symbolHint {
+  font-size: clamp(12px, 0.75vw, 22px);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- hint */
+/* a HUD caption, not a box: fading rules either side, a rippling touch ring, spaced small capitals */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 3.6vh, 84px);
+  transform: translateX(-50%);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 0.8vw, 24px);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+  animation: fadeIn 900ms var(--ease-out) 1900ms both;
+}
+
+.hintText {
+  font-size: clamp(12px, 0.78vw, 24px);
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #bfe3ff;
+  text-shadow: 0 0 12px rgba(59, 156, 255, 0.7);
+  margin-right: -0.32em; /* letter-spacing trails the last letter; keep the caption optically centred */
+}
+
+.hintLine {
+  width: clamp(48px, 5vw, 150px);
+  height: 1px;
+  background: linear-gradient(to left, rgba(103, 232, 249, 0.8), transparent);
+}
+.hintLineEnd {
+  background: linear-gradient(to right, rgba(103, 232, 249, 0.8), transparent);
+}
+
+.hintTouch {
+  position: relative;
+  width: clamp(10px, 0.6vw, 18px);
+  height: clamp(10px, 0.6vw, 18px);
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+.hintTouch::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cyan);
+  will-change: transform, opacity;
+  animation: ripple 2s ease-out infinite;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- leaving */
+.flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(165, 243, 252, 0.55), rgba(59, 156, 255, 0.15) 35%, transparent 65%);
+  opacity: 0;
+}
+
+.diving .layer {
+  transition: opacity 300ms ease-out;
+  opacity: 0;
+}
+.diving .flash {
+  animation: flash 420ms ease-in forwards;
+}
+.leaving .layer {
+  transition: opacity 400ms ease-out;
+  opacity: 0;
+}
+
+@keyframes flash {
+  60% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .link,
+  .wordmark span,
+  .department,
+  .symbolInner,
+  .symbolHalo,
+  .symbolButton::after,
+  .hint,
+  .hintTouch::after,
+  .diving .flash {
+    animation: none;
+  }
+  .symbolButton,
+  .symbolLabel,
+  .diving .layer,
+  .leaving .layer {
+    transition: none;
+  }
+}

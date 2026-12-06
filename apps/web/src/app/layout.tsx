@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ExperienceShell from "@/features/shell/ExperienceShell";
 import "./globals.css";
 
 // Typeface is still pending (DESIGN.md §4); the system sans-serif is used until it is chosen.
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ExperienceShell>{children}</ExperienceShell>
+      </body>
     </html>
   );
 }

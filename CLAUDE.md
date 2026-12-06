@@ -23,6 +23,7 @@ Treat `AGENTS.md` as shared neutral instructions and this file as Claude Code-sp
 - Do not infer that a proposed technology, sample, provisional domain, or example has been approved.
 - Preserve open questions as open questions. Ask one focused clarification when a decision blocks implementation.
 - Do not silently expand MVP scope.
+- Never Add Co-Authored-By lines to commits or PRs
 
 ## 3. Claude Code working style
 

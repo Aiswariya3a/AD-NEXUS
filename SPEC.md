@@ -129,7 +129,7 @@ Elements:
 - Large central miniature 3D model of the department.
 - Four orbiting module entry symbols: AD Intelligence, AD Pulse, AD Innovation, AD Space.
 - All four symbols remain visible.
-- Labels appear on touch/focus.
+- Labels appear on touch/focus. *Updated 2026-12-06 (user: the symbols must read clearly as buttons):* each symbol always shows its name, and one touch acts: an available module opens, while one not built yet says so.
 - Selected module symbol glows.
 - The central miniature model opens full AD Space.
 - No achievement cards, event feeds, project highlights, or dashboard widgets.

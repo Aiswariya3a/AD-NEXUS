@@ -3,6 +3,7 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { budgetDpr } from "@/lib/renderBudget";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import type { FloorPrim, SceneModel } from "../geometry/build";
@@ -45,12 +46,13 @@ export interface AdSpaceSceneProps {
 
 export default function AdSpaceScene(props: AdSpaceSceneProps) {
   const { lowEffects } = props;
+  const [dpr] = useState(() => budgetDpr()); // capped render resolution for 4K panels
   return (
     <Canvas
       key={lowEffects ? "low" : "high"} // renderer options apply at creation
       className={styles.canvas}
       orthographic
-      dpr={lowEffects ? 1 : [1, 1.5]}
+      dpr={lowEffects ? Math.min(dpr, 0.75) : dpr}
       gl={{ antialias: !lowEffects, powerPreference: "high-performance" }}
       camera={{ position: [40, 40, 40], zoom: 20, near: 0.1, far: 500 }}
     >

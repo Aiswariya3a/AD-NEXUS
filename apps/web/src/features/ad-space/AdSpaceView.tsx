@@ -2,11 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { buildScene, type SceneModel } from "./geometry/build";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion, useWebGL } from "@/lib/browser";
+import type { SceneModel } from "./geometry/build";
+import { loadAdSpace } from "./geometry/load";
 import type { AdSpaceGeometry } from "./geometry/types";
-import { validateGeometry } from "./geometry/validate";
 import type { CameraCommand } from "./scene/AdSpaceScene";
+import Icon from "./ControlIcon";
 import styles from "./AdSpace.module.css";
 
 // three.js reads browser APIs, so the scene is loaded only in the browser, in its own chunk
@@ -15,55 +17,26 @@ const AdSpaceScene = dynamic(() => import("./scene/AdSpaceScene"), {
   loading: () => <p className={styles.status}>Loading the 3D model…</p>,
 });
 
-const GEOMETRY_URL = "/geometry/ad-space.geometry.json";
-
 type LoadState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "ready"; geometry: AdSpaceGeometry; model: SceneModel };
 
-function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      const mq = window.matchMedia(query);
-      mq.addEventListener("change", cb);
-      return () => mq.removeEventListener("change", cb);
-    },
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
-
-function hasWebGL(): boolean {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-const subscribeNever = () => () => {};
-
 export default function AdSpaceView() {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [command, setCommand] = useState<CameraCommand>({ kind: "overview", token: 0 });
-  const [lowEffects, setLowEffects] = useState(false);
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const webgl = useSyncExternalStore(subscribeNever, hasWebGL, () => true);
+  const reducedMotion = useReducedMotion();
+  // no visitor toggle (user, 2026-12-06): the low-effects path follows the display's reduced-motion setting
+  const lowEffects = reducedMotion;
+  const webgl = useWebGL();
   const labelElements = useRef(new Map<string, HTMLElement>());
 
   useEffect(() => {
     let cancelled = false;
-    fetch(GEOMETRY_URL)
-      .then((r) => {
-        if (!r.ok) throw new Error(`The geometry file could not be loaded (HTTP ${r.status}).`);
-        return r.json();
-      })
-      .then((raw) => {
-        const geometry = validateGeometry(raw);
-        if (!cancelled) setState({ kind: "ready", geometry, model: buildScene(geometry) });
+    loadAdSpace()
+      .then(({ geometry, model }) => {
+        if (!cancelled) setState({ kind: "ready", geometry, model });
       })
       .catch((e: unknown) => {
         if (!cancelled) setState({ kind: "error", message: e instanceof Error ? e.message : String(e) });
@@ -137,34 +110,35 @@ export default function AdSpaceView() {
       )}
 
       <header className={styles.header}>
-        <h1 className={styles.title}>AD Space</h1>
-        {state.kind === "ready" && (
-          <p className={styles.note}>
-            Working plan at approximate scale (±10%); not a measured survey · geometry {state.geometry.geometryVersion}
-          </p>
-        )}
+        <Link href="/" className={styles.back} aria-label="Back to the AD NEXUS home screen">
+          <span className={styles.backRing} aria-hidden="true">
+            <Icon name="back" />
+          </span>
+          <span className={styles.backLabel}>Home</span>
+        </Link>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>AD Space</h1>
+          {state.kind === "ready" && (
+            <p className={styles.note}>
+              Working plan at approximate scale (±10%); not a measured survey · geometry {state.geometry.geometryVersion}
+            </p>
+          )}
+        </div>
       </header>
 
-      <nav className={styles.controls} aria-label="AD Space controls">
-        <Link href="/" className={styles.button}>
-          Home
-        </Link>
-        <button type="button" className={styles.button} onClick={reset}>
-          Reset
+      <nav className={styles.dock} aria-label="AD Space controls">
+        <button type="button" className={styles.tool} onClick={reset}>
+          <Icon name="reset" />
+          <span>Reset view</span>
         </button>
-        <button type="button" className={styles.button} onClick={() => issue("zoomIn")} aria-label="Zoom in">
-          +
+        <span className={styles.divider} aria-hidden="true" />
+        <button type="button" className={styles.tool} onClick={() => issue("zoomIn")}>
+          <Icon name="zoomIn" />
+          <span>Zoom in</span>
         </button>
-        <button type="button" className={styles.button} onClick={() => issue("zoomOut")} aria-label="Zoom out">
-          −
-        </button>
-        <button
-          type="button"
-          className={lowEffects ? `${styles.button} ${styles.buttonActive}` : styles.button}
-          aria-pressed={lowEffects}
-          onClick={() => setLowEffects((v) => !v)}
-        >
-          Low effects
+        <button type="button" className={styles.tool} onClick={() => issue("zoomOut")}>
+          <Icon name="zoomOut" />
+          <span>Zoom out</span>
         </button>
       </nav>
 

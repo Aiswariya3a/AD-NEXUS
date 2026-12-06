@@ -1,7 +1,18 @@
 /* Provisional base styles: near-black/deep-navy direction from DESIGN.md; final tokens are pending. */
 :root {
+  /* PROVISIONAL tokens (DESIGN.md §16: not yet approved); mirrored in src/lib/tokens.ts */
   --background: #05080f;
   --foreground: #eef4ff;
+  --text-muted: #9fb1cc;
+  --accent: #3b9cff;
+  --accent-strong: #2563eb;
+  --cyan: #67e8f9;
+  --surface: rgba(12, 24, 46, 0.72);
+  --border: rgba(91, 160, 255, 0.45);
+  --focus-ring: #67e8f9;
+  --touch-target: clamp(72px, 5.5vw, 168px);
+  --space-edge: clamp(16px, 2vw, 48px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
 }
 

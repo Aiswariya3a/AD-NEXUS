@@ -99,7 +99,7 @@ The homepage is a spatial launch environment, not a dashboard.
   - AD Innovation
   - AD Space
 - All four symbols remain visible.
-- Module labels appear on touch/focus; the selected symbol glows.
+- Module labels appear on touch/focus; the selected symbol glows. *Updated 2026-12-06 (user: the symbols must read clearly as buttons):* each symbol always shows its name, and one touch acts: an available module opens, while one not built yet says so.
 - The central miniature model opens full AD Space.
 - Do not add achievement cards, event feeds, project highlights, or dashboard widgets to the homepage.
 - Ambient motion is allowed but must not distract from the entry points.

@@ -16,64 +16,193 @@
 .header {
   z-index: 200; /* above the room labels (z-index 100) */
   position: absolute;
-  top: clamp(16px, 2vw, 48px);
-  left: clamp(16px, 2vw, 48px);
+  top: var(--space-edge);
+  left: var(--space-edge);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(14px, 1.2vw, 36px);
   pointer-events: none;
+}
+
+/* ---- back to the home screen */
+.back {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: clamp(12px, 0.75vw, 22px);
+  letter-spacing: 0.08em;
+}
+
+.backRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: calc(var(--touch-target) * 0.26);
+  color: #bfe3ff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgba(59, 156, 255, 0.5) 0%, rgba(29, 78, 216, 0.4) 45%, rgba(8, 18, 36, 0.92) 100%);
+  border: 2px solid rgba(103, 232, 249, 0.75);
+  box-shadow:
+    0 0 clamp(12px, 1vw, 30px) rgba(59, 156, 255, 0.5),
+    inset 0 0 12px rgba(103, 232, 249, 0.3);
+  transition:
+    transform 160ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.backRing svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* a thin HUD arc turning round the back button, as on the homepage symbols */
+.backRing::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: rgba(103, 232, 249, 0.7);
+  border-left-color: rgba(59, 156, 255, 0.35);
+  will-change: transform;
+  animation: spin 7s linear infinite;
+}
+
+.backLabel {
+  color: var(--text-muted);
+}
+
+.back:active .backRing {
+  transform: scale(0.93);
+}
+
+@media (hover: hover) {
+  .back:hover .backRing {
+    box-shadow:
+      0 0 clamp(18px, 1.5vw, 44px) rgba(59, 156, 255, 0.75),
+      inset 0 0 14px rgba(103, 232, 249, 0.4);
+  }
+}
+
+.back:focus-visible {
+  outline: none;
+}
+.back:focus-visible .backRing {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 10px;
+}
+
+.heading {
+  padding-top: calc(var(--touch-target) * 0.12);
 }
 
 .title {
   margin: 0;
-  font-size: clamp(28px, 2.4vw, 72px);
+  font-size: clamp(26px, 2.2vw, 68px);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.16em;
+  text-shadow:
+    0 0 14px rgba(59, 156, 255, 0.6),
+    0 0 34px rgba(59, 156, 255, 0.25);
 }
 
 .note {
-  margin: 0.4em 0 0;
-  font-size: clamp(13px, 0.8vw, 24px);
-  color: #9fb1cc;
+  margin: 0.45em 0 0;
+  font-size: clamp(12px, 0.75vw, 22px);
+  color: var(--text-muted);
 }
 
-.controls {
+/* ---- control dock */
+.dock {
   z-index: 200; /* above the room labels (z-index 100) */
   position: absolute;
-  bottom: clamp(16px, 2vw, 48px);
+  bottom: var(--space-edge);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: clamp(8px, 0.8vw, 24px);
+  align-items: stretch;
+  gap: clamp(4px, 0.4vw, 12px);
+  padding: clamp(6px, 0.5vw, 16px);
+  background: linear-gradient(180deg, rgba(14, 30, 58, 0.92), rgba(6, 14, 30, 0.94));
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgba(59, 156, 255, 0.12),
+    0 10px 40px rgba(0, 0, 0, 0.55),
+    0 0 30px rgba(59, 156, 255, 0.18);
 }
 
-.button {
-  min-width: clamp(56px, 4vw, 120px);
-  min-height: clamp(56px, 4vw, 120px);
-  padding: 0 clamp(14px, 1.2vw, 36px);
-  display: inline-flex;
+.tool {
+  min-width: clamp(84px, 6vw, 190px);
+  min-height: var(--touch-target);
+  padding: 0 clamp(12px, 1vw, 30px);
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.3em;
   font: inherit;
-  font-size: clamp(16px, 1vw, 30px);
-  color: #eef4ff;
-  text-decoration: none;
-  background: rgba(16, 32, 60, 0.72);
-  border: 1px solid rgba(91, 160, 255, 0.45);
-  border-radius: 12px;
+  font-size: clamp(12px, 0.72vw, 22px);
+  letter-spacing: 0.04em;
+  color: #cfe0ff;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
   cursor: pointer;
-  backdrop-filter: blur(6px);
+  transition:
+    background 160ms ease-out,
+    color 160ms ease-out,
+    border-color 160ms ease-out,
+    box-shadow 200ms ease-out,
+    transform 120ms ease-out;
 }
 
-.button:active {
-  background: rgba(37, 99, 235, 0.55);
+.tool svg {
+  width: clamp(22px, 1.5vw, 46px);
+  height: clamp(22px, 1.5vw, 46px);
+  color: var(--accent);
 }
 
-.button:focus-visible {
-  outline: 3px solid #67e8f9;
-  outline-offset: 3px;
+@media (hover: hover) {
+  .tool:hover {
+    background: rgba(59, 156, 255, 0.14);
+    border-color: rgba(103, 232, 249, 0.35);
+  }
 }
 
-.buttonActive {
-  background: rgba(37, 99, 235, 0.55);
-  border-color: #67e8f9;
+.tool:active {
+  transform: scale(0.95);
+  background: rgba(59, 156, 255, 0.3);
+}
+
+.tool:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.divider {
+  width: 1px;
+  align-self: center;
+  height: calc(var(--touch-target) * 0.5);
+  background: rgba(103, 232, 249, 0.25);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backRing::after {
+    animation: none;
+  }
 }
 
 .panel {
@@ -86,7 +215,6 @@
   background: rgba(12, 24, 46, 0.82);
   border: 1px solid rgba(91, 160, 255, 0.45);
   border-radius: 16px;
-  backdrop-filter: blur(8px);
 }
 
 .panelTitle {
