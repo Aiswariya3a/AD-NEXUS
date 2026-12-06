@@ -346,7 +346,7 @@
   height: calc(var(--touch-target) * 0.7);
   padding: calc(var(--touch-target) * 0.18);
   color: #cfe0ff;
-  background: rgba(59, 156, 255, 0.12);
+  background: rgba(6, 14, 30, 0.82);
   border: 1px solid rgba(103, 232, 249, 0.35);
   border-radius: 50%;
   cursor: pointer;
@@ -483,14 +483,14 @@
 }
 
 .presentHead {
-  max-width: min(1600px, 78vw);
+  grid-area: head;
   animation: rise 700ms var(--ease-out) 100ms both;
 }
 
 .presentTitle {
   margin: 0.3em 0 0;
-  font-size: clamp(32px, 3vw, 96px);
-  line-height: 1.08;
+  font-size: clamp(26px, 2vw, 64px);
+  line-height: 1.12;
   letter-spacing: 0.02em;
   text-shadow:
     0 0 20px rgba(59, 156, 255, 0.55),
@@ -498,18 +498,28 @@
 }
 
 .presentFor {
-  max-width: 90ch;
   margin: 0.7em 0 0;
-  font-size: clamp(15px, 1vw, 32px);
+  font-size: clamp(14px, 0.9vw, 28px);
   color: var(--text-muted);
   line-height: 1.45;
 }
 
 .presentGrid {
+  /* The film leads on the left; title, summary and team sit beside it, so the film is never pushed below the fold. */
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: clamp(20px, 2.4vw, 80px);
-  margin-top: clamp(24px, 2.4vw, 72px);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "main head"
+    "main side";
+  column-gap: clamp(20px, 2.4vw, 80px);
+  row-gap: clamp(16px, 1.4vw, 44px);
+}
+.presentMain {
+  grid-area: main;
+}
+.presentSide {
+  grid-area: side;
 }
 
 .presentMain,
@@ -544,6 +554,9 @@
 
 .video {
   width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - var(--touch-target) - 2 * var(--space-edge) - clamp(20px, 2vw, 64px));
+  object-fit: contain;
   border-radius: clamp(12px, 0.9vw, 26px);
   border: 1px solid rgba(103, 232, 249, 0.35);
   background: #000;
@@ -684,5 +697,10 @@
 @media (max-aspect-ratio: 4/3) {
   .presentGrid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "head"
+      "main"
+      "side";
   }
 }

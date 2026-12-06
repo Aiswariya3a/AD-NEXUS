@@ -295,17 +295,17 @@ function Presentation({
       </div>
 
       <div className={styles.presentBody}>
-        <header className={styles.presentHead}>
-          <p className={styles.kicker}>
-            {p.teamId}
-            {p.domain ? ` · ${p.domain}` : ""}
-            {p.featured ? " · Featured" : ""}
-          </p>
-          <h2 className={styles.presentTitle}>{p.title}</h2>
-          {p.endUser && <p className={styles.presentFor}>For {lowerFirst(p.endUser)}</p>}
-        </header>
-
         <div className={styles.presentGrid}>
+          <header className={styles.presentHead}>
+            <p className={styles.kicker}>
+              {p.teamId}
+              {p.domain ? ` · ${p.domain}` : ""}
+              {p.featured ? " · Featured" : ""}
+            </p>
+            <h2 className={styles.presentTitle}>{p.title}</h2>
+            {p.endUser && <p className={styles.presentFor}>For {lowerFirst(p.endUser)}</p>}
+          </header>
+
           <div className={styles.presentMain}>
             {p.video ? (
               <video className={styles.video} src={p.video} poster={p.image ?? undefined} controls playsInline preload="metadata" />
