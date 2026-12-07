@@ -1,0 +1,15 @@
+item_id,show (yes/no),featured (yes/no),category,title,date (yyyy-mm-dd),end date (yyyy-mm-dd),venue,summary (one or two sentences),details,participants (; separated),outcomes,images (files in data/pulse-media; ; separated),video (file in data/pulse-media),links (; separated),registration link
+S-01,yes,yes,Hackathons,Sample: student team reaches a hackathon final,2026-11-22,2026-11-23,,"Placeholder for a major achievement, shown large because it is marked featured.","Placeholder details. A real entry would describe the challenge, what the team built in the time allowed and how the judging went.",Student One; Student Two; Student Three; Student Four,"Placeholder outcome, for example a finalist place and feedback from the judges.",,,https://example.org/sample-hackathon,
+S-02,yes,yes,Events,Sample: open day at the AI & Data Science lab,2027-01-16,,AD Lab,"Placeholder for an upcoming featured event, with a date, a venue and a registration link.","Placeholder details. A real entry would list the sessions, the demos on show and who the day is for.",,,,,,https://example.org/sample-register
+S-03,yes,no,Achievements,Sample: paper accepted at a conference,2026-11-30,,,Placeholder for a short achievement with a title and a date.,,Student Five; Student Six,,,,,
+S-04,yes,no,Achievements,Sample: department lab recognised,2026-09-12,,,Placeholder for a departmental achievement.,,,,,,,
+S-05,yes,no,Student accomplishments,Sample: certification completed by a cohort,2026-10-28,,,Placeholder for a student accomplishment shared by a whole cohort.,,,,,,,
+S-06,yes,no,Student accomplishments,Sample: internship offers,2026-08-19,,,Placeholder for an accomplishment with participants.,,Student Seven; Student Eight,,,,,
+S-07,yes,no,Hackathons,Sample: 24-hour campus hackathon,2027-02-06,2027-02-07,Main auditorium,Placeholder for an upcoming hackathon.,,,,,,,https://example.org/sample-hackathon-register
+S-08,yes,no,Hackathons,Sample: idea hackathon submissions,2026-07-25,,,Placeholder for a past hackathon with a short description.,,,,,,,
+S-09,yes,no,Competitions,Sample: data challenge podium finish,2026-10-04,,,Placeholder for a competition result.,"Placeholder details for a competition entry, showing that longer text opens a larger view.",Student Nine; Student Ten,Placeholder outcome: second place.,,,,
+S-10,yes,no,Workshops,Sample: hands-on workshop on model evaluation,2027-01-09,,Seminar hall,Placeholder for an upcoming workshop.,,,,,,,
+S-11,yes,no,Workshops,Sample: workshop on building agents,2026-11-08,,AD Lab,Placeholder for a past workshop.,,,,,,,
+S-12,yes,no,Milestones,Sample: new GPU workstation in service,2026-06-30,,,Placeholder for a departmental milestone.,,,,,,,
+S-13,yes,no,Highlights,Sample: alumni talk,2026-09-27,,,Placeholder for a departmental highlight.,,,,,,,
+S-14,no,no,Highlights,Sample: hidden item,2026-05-01,,,This row is marked not to show and must never appear.,,,,,,,

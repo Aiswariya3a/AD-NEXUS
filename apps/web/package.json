@@ -6,6 +6,8 @@
     "sync:geometry": "node scripts/sync-geometry.mjs",
     "content:space": "node scripts/build-space-content.mjs",
     "content:innovation": "node scripts/build-innovation-content.mjs",
+    "content:pulse": "node --env-file-if-exists=.env.local scripts/build-pulse-content.mjs",
+    "content:pulse:watch": "node --env-file-if-exists=.env.local scripts/build-pulse-content.mjs --watch",
     "predev": "npm run sync:geometry",
     "dev": "next dev",
     "prebuild": "npm run sync:geometry",

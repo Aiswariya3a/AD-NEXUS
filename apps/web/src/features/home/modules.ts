@@ -7,7 +7,7 @@ export interface ModuleEntry {
 
 export const MODULES: readonly ModuleEntry[] = [
   { id: "intelligence", label: "AD Intelligence", href: null },
-  { id: "pulse", label: "AD Pulse", href: null },
+  { id: "pulse", label: "AD Pulse", href: "/pulse" },
   { id: "innovation", label: "AD Innovation", href: "/innovation" },
   { id: "space", label: "AD Space", href: "/space" },
 ];

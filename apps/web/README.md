@@ -14,7 +14,9 @@ npm run build && npm start
 
 ## Routes and structure
 
-- `/`: the homepage (`src/features/home/`). It has the wordmark, the floor as a hologram on a glowing projector base, and the four module symbols orbiting it on a drawn track. The intro sweeps the camera down while the floor rises into place. The first touch on a symbol shows its label; a second touch opens it. AD Intelligence, AD Pulse and AD Innovation are not built yet and say so.
+- `/`: the homepage (`src/features/home/`). It has the wordmark, the floor as a hologram on a glowing projector base, and the four module symbols orbiting it on a drawn track. The intro sweeps the camera down while the floor rises into place. The first touch on a symbol shows its label; a second touch opens it. AD Intelligence is not built yet and says so.
+- `/pulse`: AD Pulse (`src/features/pulse/`).
+- `/innovation`: AD Innovation (`src/features/innovation/`).
 - `/space`: AD Space (`src/features/ad-space/`).
 - **Shell** (`src/features/shell/`): it wraps every page from the root layout.
   - **Standby:** it owns standby (`src/features/standby/`), an SVG HUD core over drifting particles. A touch spins the rings up and they burst into light. The kiosk opens in standby on `/`.
@@ -60,3 +62,29 @@ For each video, ffmpeg makes a still for the card, a 7-second silent loop (playe
 
 Showcase films replace uploads that don't show the work well, such as phone recordings of a screen, code editors or placeholder slides. They are a HyperFrames project in `data/showcase/`: one 20-second template (`index.html`) and one row of text per project in `rows.json`, condensed from that team's own entries in the projects file. Where the upload has usable footage, a 6-second clip of it (`assets/<team id>-demo.mp4`, set as the row's `demo`) plays on a screen beside the idea, captioned as the team's own demo. Leave `demo` empty when the footage is unsuitable, for example when it shows people's faces. Render them with HyperFrames' batch render into `data/showcase/renders/<team id>.mp4`. A render there replaces that team's upload the next time `npm run content:innovation` runs; delete it to go back to the upload.
 
+## AD Pulse content
+
+The wall reads `public/content/pulse.json`. It is generated, and ignored by git. Build it with `npm run content:pulse`.
+
+**Where the content comes from**, first available wins:
+1. **The master's Google Sheet.** Set `PULSE_SHEET_CSV` in `apps/web/.env.local` (ignored by git) to the CSV export address of its Items tab: `https://docs.google.com/spreadsheets/d/<sheet id>/export?format=csv&gid=<Items tab gid>`. The sheet must be shared so that anyone with the link can view. Each good read is saved as `data/AD Pulse - items.csv`.
+2. **`data/AD Pulse - items.csv`:** that saved copy (so the kiosk keeps working offline), or a CSV exported by hand.
+3. **The committed sample** (`scripts/samples/AD Pulse - items (sample).csv`). The wall then shows a "Sample content" notice and a Sample tag on every item.
+
+A read that fails, or a sheet whose header row was changed, never replaces good content: the saved copy is used, and with no copy the last built content stays.
+
+**Syncing:** `npm run content:pulse` reads once. `npm run content:pulse:watch` re-reads the sheet every five minutes (SPEC 6.5) and rebuilds when it changed; keep it running beside the app on the kiosk. Text changes reach the wall on the next visit without a rebuild. **New photo or video files do not:** Next.js serves only the `public/` files present at build time, so after adding media run `npm run build` and restart the app.
+
+The master keeps the content in `templates/AD Pulse - content template.xlsx` (upload it to Google Sheets or use it in Excel). It has drop-downs, a check column that flags rows needing a fix, a guide tab and the category list.
+
+Columns (a proposal: the sheet schema and the category list are still open decisions, SPEC 6.5 and 15):
+- `item_id`, `show (yes/no)`, `featured (yes/no)`, `category`, `title`: required for a row to appear;
+- `date` and `end date`, written yyyy-mm-dd;
+- `venue`, `summary`, `details`, `participants` (separated by `;`), `outcomes`;
+- `images` (files in `data/pulse-media/`, separated by `;`), `video` (one MP4 or WebM file), `links` (separated by `;`), `registration link`.
+
+How the wall uses them:
+- **Layout:** featured items come first, larger. The rest are grouped into one band per category, newest first. Bands follow the provisional order in `CATEGORY_ORDER` (`scripts/build-pulse-content.mjs`), and any other category comes after, alphabetically.
+- **Upcoming:** an item is upcoming while its end date, or its date, is today or later. The wall works this out from the kiosk's own clock, so it never goes stale. Upcoming items get a glowing date block and an Upcoming tag.
+- **Detail view:** a small update opens as a compact card. An item with participants, outcomes, a video, several photos or long details opens full screen.
+- **Missing fields** are left out. An item without a photo gets generated cover art. Links are shown as text, because the kiosk does not follow them.

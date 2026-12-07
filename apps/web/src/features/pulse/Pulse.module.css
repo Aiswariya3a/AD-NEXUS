@@ -1,0 +1,795 @@
+/* Provisional values (DESIGN.md §16); colours from the tokens in globals.css. Only transform and opacity animate. */
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(29, 78, 216, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, #081426 0%, var(--background) 75%);
+  touch-action: manipulation;
+  --gap: clamp(12px, 1vw, 32px);
+  --radius: clamp(12px, 0.9vw, 26px);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(103, 232, 249, 0.025) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(59, 156, 255, 0.05) 0 1px, transparent 1px 80px),
+    repeating-linear-gradient(0deg, rgba(59, 156, 255, 0.05) 0 1px, transparent 1px 80px);
+  mask: radial-gradient(ellipse at 50% 55%, #000 30%, transparent 78%);
+}
+
+/* ---------------------------------------------------------------- header */
+.header {
+  z-index: 20;
+  position: absolute;
+  top: var(--space-edge);
+  left: var(--space-edge);
+  right: var(--space-edge);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(14px, 1.2vw, 36px);
+}
+
+.heading {
+  padding-top: calc(var(--touch-target) * 0.12);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  font-size: clamp(26px, 2.2vw, 68px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-shadow:
+    0 0 14px rgba(59, 156, 255, 0.6),
+    0 0 34px rgba(59, 156, 255, 0.25);
+  animation: rise 700ms var(--ease-out) both;
+}
+
+/* the heartbeat line beside the title: a glow travels along it */
+.pulseLine {
+  width: 2.6em;
+  height: 0.6em;
+  color: var(--cyan);
+  filter: drop-shadow(0 0 6px rgba(103, 232, 249, 0.8));
+}
+.pulseLine path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trace {
+  opacity: 0.35;
+}
+.glow {
+  stroke-dasharray: 26 140;
+  stroke-dashoffset: -40; /* resting on the spike when motion is reduced */
+}
+.pulseOn .glow {
+  animation: beat 2.4s linear infinite;
+}
+
+.subtitle {
+  margin: 0.45em 0 0;
+  font-size: clamp(13px, 0.85vw, 26px);
+  color: var(--text-muted);
+  animation: fadeIn 900ms var(--ease-out) 300ms both;
+}
+
+.sampleNote {
+  margin: calc(var(--touch-target) * 0.12) 0 0 auto;
+  display: grid;
+  gap: 0.2em;
+  max-width: clamp(260px, 22vw, 680px);
+  padding: 0.7em 1.1em;
+  font-size: clamp(12px, 0.72vw, 22px);
+  line-height: 1.4;
+  color: #ffe8b0;
+  background: rgba(60, 40, 6, 0.55);
+  border: 1px dashed rgba(251, 191, 36, 0.7);
+  border-radius: var(--radius);
+}
+.sampleNote strong {
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2em;
+  text-align: center;
+  font-size: clamp(16px, 1.1vw, 32px);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- board */
+.board {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--space-edge) + var(--touch-target) + 48px);
+  bottom: calc(var(--space-edge) + 64px);
+  display: flex;
+  gap: calc(var(--gap) * 2);
+  padding: 0 10vw 0 var(--space-edge); /* the last band clears the edge fade when scrolled to the end */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  mask: linear-gradient(90deg, #000 0, #000 92%, transparent);
+}
+.board::-webkit-scrollbar {
+  display: none;
+}
+
+.featuredCol,
+.band {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.featuredCol {
+  width: clamp(380px, 32vw, 1240px);
+}
+.band {
+  width: clamp(330px, 24vw, 920px);
+}
+
+.bandTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 0 0 0.9em;
+  font-size: clamp(12px, 0.78vw, 24px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.bandTitle::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(103, 232, 249, 0.45), transparent);
+}
+.count {
+  order: 2;
+  min-width: 1.8em;
+  padding: 0.1em 0.5em;
+  text-align: center;
+  letter-spacing: 0.05em;
+  color: #cfe0ff;
+  background: rgba(59, 156, 255, 0.14);
+  border-radius: 999px;
+}
+
+.featuredList {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  container-type: size;
+}
+
+.bandList {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  container-type: size; /* four items fill a band; more scroll */
+}
+.bandList::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- shared card parts */
+.featured,
+.item {
+  position: relative;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: rgba(8, 20, 40, 0.78);
+  border: 1px solid rgba(91, 160, 255, 0.28);
+  border-radius: var(--radius);
+  box-shadow:
+    0 10px 34px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(165, 243, 252, 0.08);
+  overflow: hidden;
+  cursor: pointer;
+  animation: cardIn 640ms var(--ease-out) both;
+  transition:
+    transform 260ms var(--ease-out),
+    border-color 260ms var(--ease-out);
+}
+.featured:active,
+.item:active {
+  transform: scale(0.98);
+}
+.featured:focus-visible,
+.item:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* an upcoming event glows cyan along its edge */
+.isUpcoming {
+  border-color: rgba(103, 232, 249, 0.7);
+  box-shadow:
+    0 10px 34px rgba(0, 0, 0, 0.45),
+    0 0 26px rgba(103, 232, 249, 0.22),
+    inset 0 0 0 1px rgba(103, 232, 249, 0.25);
+}
+
+.badge,
+.upcoming,
+.sampleTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.2em 0.7em;
+  font-size: clamp(10px, 0.62vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge {
+  color: #05101f;
+  background: var(--cyan);
+}
+.upcoming {
+  color: #05101f;
+  background: linear-gradient(90deg, #67e8f9, #a5f3fc);
+  box-shadow: 0 0 14px rgba(103, 232, 249, 0.55);
+}
+.upDot {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #05101f;
+  animation: blink 1.6s ease-in-out infinite;
+}
+.sampleTag {
+  color: #fbbf24;
+  background: rgba(60, 40, 6, 0.75);
+  border: 1px dashed rgba(251, 191, 36, 0.8);
+}
+
+.meta {
+  font-size: clamp(11px, 0.68vw, 20px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a9c4e8;
+}
+
+/* ---------------------------------------------------------------- featured card */
+.featured {
+  flex: 1 1 0;
+  min-height: clamp(220px, 24vh, 900px);
+  max-height: 70cqw; /* a lone featured item keeps a landscape shape instead of stretching to the full height */
+  display: block;
+  border-color: rgba(103, 232, 249, 0.45);
+  box-shadow:
+    0 16px 50px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(59, 156, 255, 0.2);
+}
+.featuredMedia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(3, 8, 18, 0.96) 0%, rgba(3, 8, 18, 0.6) 42%, transparent 72%),
+    linear-gradient(160deg, rgba(59, 156, 255, 0.14), transparent 50%);
+}
+.tags {
+  position: absolute;
+  top: clamp(12px, 1vw, 30px);
+  left: clamp(12px, 1vw, 30px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+.featuredInfo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 0.45em;
+  padding: clamp(16px, 1.4vw, 44px);
+}
+.featuredTitle {
+  font-size: clamp(20px, 1.5vw, 48px);
+  font-weight: 600;
+  line-height: 1.15;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+.featuredSummary {
+  font-size: clamp(13px, 0.85vw, 26px);
+  line-height: 1.45;
+  color: #cddcf3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- band item */
+.item {
+  /* four fill a band; fewer grow to fill it, up to half its height */
+  flex: 1 0 calc((100cqh - 3 * var(--gap)) / 4);
+  max-height: calc((100cqh - var(--gap)) / 2);
+  min-height: clamp(96px, 10vh, 400px);
+  display: block;
+  container-type: size; /* the card lays itself out by its own shape */
+}
+.itemInner {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  height: 100%;
+}
+/* a tall card (few items in its band) puts the picture on top instead of in a narrow strip */
+@container (max-aspect-ratio: 2 / 1) {
+  .itemInner {
+    grid-template-columns: none;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .itemInner > .thumb,
+  .itemInner > .dateBlock {
+    border-right: 0;
+    border-bottom: 1px solid rgba(91, 160, 255, 0.2);
+  }
+}
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-right: 1px solid rgba(91, 160, 255, 0.2);
+}
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4em;
+  min-width: 0;
+  padding: clamp(10px, 0.9vw, 28px) clamp(12px, 1vw, 30px);
+}
+.itemTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+}
+.itemTitle {
+  font-size: clamp(14px, 0.95vw, 30px);
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.itemSummary {
+  font-size: clamp(12px, 0.75vw, 23px);
+  line-height: 1.4;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* the big date on an upcoming event, in place of a picture */
+.dateBlock {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(103, 232, 249, 0.28), transparent 70%),
+    linear-gradient(160deg, #0b2a4a, #061226);
+  border-right: 1px solid rgba(103, 232, 249, 0.45);
+}
+.dateDay {
+  font-size: clamp(34px, 2.6vw, 96px);
+  font-weight: 700;
+  line-height: 1;
+  color: #e9fdff;
+  text-shadow:
+    0 0 14px rgba(103, 232, 249, 0.85),
+    0 0 36px rgba(103, 232, 249, 0.35);
+}
+.dateMonth {
+  margin-top: 0.3em;
+  font-size: clamp(12px, 0.8vw, 26px);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+/* ---------------------------------------------------------------- hint */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-edge);
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: clamp(12px, 0.75vw, 24px);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #9fd8ff;
+  animation: fadeIn 1s var(--ease-out) 900ms both;
+}
+.hintLine {
+  width: clamp(40px, 5vw, 160px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.7));
+}
+.hintLineEnd {
+  transform: scaleX(-1);
+}
+
+/* ---------------------------------------------------------------- detail: shared */
+.kicker {
+  margin: 0;
+  font-size: clamp(11px, 0.68vw, 20px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.detailTitle {
+  margin: 0.35em 0 0;
+  font-size: clamp(22px, 1.7vw, 56px);
+  line-height: 1.15;
+  text-shadow:
+    0 0 18px rgba(59, 156, 255, 0.5),
+    0 0 44px rgba(59, 156, 255, 0.18);
+}
+.detailTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-top: 0.8em;
+}
+.detailTags:empty {
+  display: none;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 2.4em;
+  margin: 1em 0 0;
+}
+.facts dt {
+  font-size: clamp(10px, 0.62vw, 19px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.facts dd {
+  margin: 0.2em 0 0;
+  font-size: clamp(15px, 1vw, 31px);
+  color: #eaf6ff;
+}
+.lede {
+  margin: 0;
+  font-size: clamp(15px, 1vw, 31px);
+  line-height: 1.55;
+  color: #dbe7ff;
+}
+.block {
+  padding: clamp(14px, 1.1vw, 36px);
+  background: rgba(10, 22, 44, 0.7);
+  border: 1px solid rgba(91, 160, 255, 0.22);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+.block h3 {
+  margin: 0 0 0.6em;
+  font-size: clamp(11px, 0.7vw, 21px);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.block p {
+  margin: 0;
+  font-size: clamp(14px, 0.92vw, 29px);
+  line-height: 1.55;
+  color: #dbe7ff;
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.people li {
+  padding: 0.25em 0.8em;
+  font-size: clamp(13px, 0.85vw, 26px);
+  color: #e3eeff;
+  background: rgba(59, 156, 255, 0.14);
+  border: 1px solid rgba(103, 232, 249, 0.3);
+  border-radius: 999px;
+}
+.url {
+  word-break: break-all;
+  color: var(--cyan) !important;
+}
+.url + .url {
+  margin-top: 0.4em !important;
+}
+
+.detailMedia {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #000;
+  border-radius: var(--radius);
+  border: 1px solid rgba(103, 232, 249, 0.3);
+}
+video.detailMedia {
+  object-fit: contain;
+}
+.thumbs {
+  display: flex;
+  gap: var(--gap);
+  margin-top: var(--gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.thumbs button {
+  flex: none;
+  width: clamp(96px, 8vw, 300px);
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: calc(var(--radius) * 0.7);
+  overflow: hidden;
+  opacity: 0.6;
+  background: none;
+  cursor: pointer;
+}
+.thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.thumbs .thumbOn {
+  opacity: 1;
+  border-color: var(--cyan);
+}
+
+.close {
+  z-index: 2;
+  position: absolute;
+  top: clamp(12px, 0.9vw, 28px);
+  right: clamp(12px, 0.9vw, 28px);
+  width: calc(var(--touch-target) * 0.7);
+  height: calc(var(--touch-target) * 0.7);
+  padding: calc(var(--touch-target) * 0.18);
+  color: #cfe0ff;
+  background: rgba(6, 14, 30, 0.82);
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.close svg,
+.barButton svg {
+  width: 100%;
+  height: 100%;
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- detail: compact card for a small update */
+.scrim {
+  z-index: 40;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-edge);
+  background: rgba(2, 6, 14, 0.7);
+  backdrop-filter: blur(6px);
+  animation: fadeIn 300ms var(--ease-out) both;
+}
+.compact {
+  position: relative;
+  width: min(100%, clamp(420px, 36vw, 1400px));
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: linear-gradient(180deg, rgba(14, 30, 58, 0.97), rgba(6, 14, 30, 0.98));
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  border-radius: clamp(16px, 1.2vw, 32px);
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.6),
+    0 0 50px rgba(59, 156, 255, 0.25);
+  animation: slideIn 380ms var(--ease-out) both;
+}
+.compactMedia .detailMedia {
+  border: 0;
+  border-radius: 0;
+}
+.compactBody {
+  display: grid;
+  gap: clamp(14px, 1.1vw, 34px);
+  padding: clamp(18px, 1.5vw, 48px);
+}
+
+/* ---------------------------------------------------------------- detail: full screen for a major item */
+.full {
+  z-index: 50;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 70% 0%, rgba(59, 156, 255, 0.22), transparent 55%),
+    linear-gradient(180deg, #081426, var(--background));
+  animation: presentIn 480ms var(--ease-out) both;
+}
+.fullBar {
+  padding: var(--space-edge) var(--space-edge) 0;
+}
+.barButton {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: calc(var(--touch-target) * 0.8);
+  padding: 0 1.1em;
+  font: inherit;
+  font-size: clamp(13px, 0.82vw, 25px);
+  color: #cfe0ff;
+  background: rgba(59, 156, 255, 0.12);
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.barButton svg {
+  width: clamp(18px, 1.1vw, 34px);
+  height: clamp(18px, 1.1vw, 34px);
+}
+.fullBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(20px, 2vw, 64px) var(--space-edge) var(--space-edge);
+}
+/* the media leads on the left; title and facts sit beside it, so the media is never pushed below the fold */
+.fullGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "main head"
+    "main side";
+  gap: clamp(16px, 1.4vw, 44px) clamp(20px, 2.4vw, 80px);
+  align-items: start;
+}
+.fullHead {
+  grid-area: head;
+  animation: rise 700ms var(--ease-out) 100ms both;
+}
+.fullMain {
+  grid-area: main;
+}
+.fullMain .detailMedia {
+  max-height: calc(100dvh - var(--touch-target) - 2 * var(--space-edge) - clamp(20px, 2vw, 64px));
+}
+.fullSide {
+  grid-area: side;
+  display: grid;
+  gap: clamp(14px, 1.1vw, 34px);
+  animation: rise 700ms var(--ease-out) 200ms both;
+}
+
+@media (max-aspect-ratio: 4/3) {
+  .fullGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "head"
+      "main"
+      "side";
+  }
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+@keyframes presentIn {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes beat {
+  to {
+    stroke-dashoffset: -166;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .subtitle,
+  .featured,
+  .item,
+  .hint,
+  .scrim,
+  .compact,
+  .full,
+  .fullHead,
+  .fullSide,
+  .upDot,
+  .pulseOn .glow {
+    animation: none;
+  }
+}
