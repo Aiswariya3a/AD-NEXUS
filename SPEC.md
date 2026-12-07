@@ -665,6 +665,8 @@ If the RTX AI/backend workstation is unavailable:
 > - versioned geometry lives in `assets/geometry/`;
 > - `floor plan/` keeps the source plan and the tools that produce the geometry.
 >
+> **Decision 2026-12-07 (user):** the AD Intelligence backend lives **inside the Next.js app** for the MVP: TypeScript server routes in `apps/web` hold the answer policy, a keyword (BM25) retrieval index over the kiosk's published content, and the provider adapter (development mock, Ollama on the RTX 3090 over the LAN). No separate service, database or vector store for now; it can move to a dedicated service if retrieval outgrows it.
+>
 > The other rows below are still proposals.
 
 The following technologies were discussed as candidates. They are not final architecture decisions and must be validated before implementation.
@@ -674,9 +676,9 @@ The following technologies were discussed as candidates. They are not final arch
 | Frontend | Next.js, React, TypeScript | **Approved 2026-12-06** |
 | Styling/components | Tailwind CSS, shadcn/ui | Proposed |
 | 3D | Three.js, React Three Fiber | **Approved 2026-12-06** |
-| Backend/API | Python, FastAPI | Proposed |
+| Backend/API | Python, FastAPI | Superseded for the MVP 2026-12-07: Next.js server routes |
 | Database | PostgreSQL | Proposed |
-| Vector retrieval | Qdrant | Proposed |
+| Vector retrieval | Qdrant | Deferred 2026-12-07: keyword (BM25) retrieval in the MVP |
 | RAG/orchestration | LlamaIndex or equivalent | Proposed |
 | Local model serving | Ollama | Intended primary direction; model choice pending |
 | Hosted inference | Groq, Google AI Studio examples | Secondary candidates; availability/terms to verify |

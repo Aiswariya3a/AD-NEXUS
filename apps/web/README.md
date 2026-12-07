@@ -14,7 +14,8 @@ npm run build && npm start
 
 ## Routes and structure
 
-- `/`: the homepage (`src/features/home/`). It has the wordmark, the floor as a hologram on a glowing projector base, and the four module symbols orbiting it on a drawn track. The intro sweeps the camera down while the floor rises into place. The first touch on a symbol shows its label; a second touch opens it. AD Intelligence is not built yet and says so.
+- `/`: the homepage (`src/features/home/`). It has the wordmark, the floor as a hologram on a glowing projector base, and the four module symbols orbiting it on a drawn track. The intro sweeps the camera down while the floor rises into place. The first touch on a symbol shows its label; a second touch opens it.
+- `/intelligence`: AD Intelligence (`src/features/intelligence/`), with its server routes under `src/app/api/intelligence/`.
 - `/pulse`: AD Pulse (`src/features/pulse/`).
 - `/innovation`: AD Innovation (`src/features/innovation/`).
 - `/space`: AD Space (`src/features/ad-space/`).
@@ -88,3 +89,30 @@ How the wall uses them:
 - **Upcoming:** an item is upcoming while its end date, or its date, is today or later. The wall works this out from the kiosk's own clock, so it never goes stale. Upcoming items get a glowing date block and an Upcoming tag.
 - **Detail view:** a small update opens as a compact card. An item with participants, outcomes, a video, several photos or long details opens full screen.
 - **Missing fields** are left out. An item without a photo gets generated cover art. Links are shown as text, because the kiosk does not follow them.
+
+## AD Intelligence
+
+The assistant runs inside this Next.js app (SPEC §11, decided 2026-12-07); there is no separate backend.
+
+- **Knowledge:** `server/knowledge.ts` reads the published content (`public/content/space.json`, `innovation.json`, `pulse.json`) into records. It re-reads whenever a file changes, so the Pulse sheet sync reaches the assistant without a restart. Sample Pulse content is never used as fact.
+- **Retrieval:** `server/retrieve.ts` does keyword (BM25) search with no extra dependencies. A short follow-up that refers back ("tell me more", "who built it?") is searched together with the previous question.
+- **Answer policy:** `server/policy.ts`. Department facts come only from the matched records, cited as [S1]. When the records don't hold the answer, the assistant says the knowledge base doesn't contain it. General AI knowledge is labelled and shown apart.
+- **Providers:** `server/providers.ts`, configured in `.env.local`, which is server-only and never committed:
+
+  | Variable | Values |
+  |---|---|
+  | `INTELLIGENCE_PROVIDER` | `auto` (default): the local model when healthy, otherwise "temporarily unavailable". `ollama` or `mock` pin a provider (the master's manual override). |
+  | `OLLAMA_URL` | the Ollama address on the RTX workstation, e.g. `http://<workstation>:11434` |
+  | `OLLAMA_MODEL` | an installed model name (still to be chosen) |
+
+  - The **mock** provider is for laptop development and tests. It answers only by listing matching records, and the screen labels it "Development mode".
+  - **Hosted inference is not wired in.** It needs authorisation to send department content to an outside provider (SPEC §5.2).
+  - Nothing a visitor types is logged or stored.
+- **Screen:** `IntelligenceView.tsx` shows:
+  - a short greeting, spoken once on arrival through the browser's speech voice and always shown as text, with a mute control;
+  - suggested questions from current content;
+  - streamed answers, with a small Sources label under each;
+  - New conversation, which clears everything;
+  - clear Thinking, Answering and Unavailable states.
+
+  The kiosk's inactivity timers wait while an answer is streaming.
