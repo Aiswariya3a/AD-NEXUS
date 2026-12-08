@@ -6,6 +6,7 @@ import BackHome from "../shell/BackHome";
 import { useIdleHold } from "../shell/ExperienceShell";
 import HudCore from "../standby/HudCore";
 import { parseBlocks, type Span } from "./markdown";
+import { useSpeaker } from "./speech";
 import { LIMITS, type ChatEvent, type ChatMessage, type ProviderId, type Source, type SourceKind, type Status } from "./protocol";
 import styles from "./Intelligence.module.css";
 
@@ -24,7 +25,7 @@ interface Turn {
   error?: string;
 }
 
-type Phase = "ready" | "thinking" | "answering" | "unavailable";
+type Phase = "ready" | "thinking" | "answering" | "speaking" | "unavailable";
 
 /**
  * AD Intelligence (SPEC 5, DESIGN.md §10): a conversation with the department's guide. Answers come from the
@@ -37,14 +38,16 @@ export default function IntelligenceView() {
   const [status, setStatus] = useState<Status | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
-  const [muted, setMuted] = useState(false);
   const nextId = useRef(1);
   const abort = useRef<AbortController | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
+  const { speaking, muted, toggleMute, say, begin, feed, stop: silence } = useSpeaker();
+  const greeted = useRef(false);
+
   const streaming = turns.some((t) => t.state === "streaming");
-  useIdleHold(streaming); // the kiosk never leaves mid-answer (SPEC 4.4)
+  useIdleHold(streaming || speaking); // the kiosk never leaves mid-answer (SPEC 4.4)
 
   // ---- availability and today's suggestions
   useEffect(() => {
@@ -52,52 +55,36 @@ export default function IntelligenceView() {
     const check = () =>
       fetch("/api/intelligence/status", { cache: "no-store" })
         .then((r) => r.json() as Promise<Status>)
-        .then((s) => !cancelled && setStatus(s))
-        .catch(() => !cancelled && setStatus((s) => (s ? { ...s, available: false } : { available: false, provider: null, mode: "auto", suggestions: [] })));
+        .then((s) => {
+          if (cancelled) return;
+          setStatus(s);
+          // the short spoken greeting, once per visit (SPEC 5.4); the text is always on screen
+          if (!greeted.current && s.voice) say(GREETING); // say() is silent when muted
+          greeted.current = true;
+        })
+        .catch(
+          () =>
+            !cancelled &&
+            setStatus((s) => (s ? { ...s, available: false } : { available: false, provider: null, mode: "auto", voice: false, suggestions: [] })),
+        );
     check();
     const id = window.setInterval(check, STATUS_EVERY_MS);
     return () => {
       cancelled = true;
       window.clearInterval(id);
     };
-  }, []);
-
-  // ---- the short spoken greeting on arrival (SPEC 5.4); the text is always on screen
-  useEffect(() => {
-    if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const speak = () => {
-      const u = new SpeechSynthesisUtterance(GREETING);
-      const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
-      // a clear, calm voice at its natural pitch: a lowered pitch boomed on the kiosk speakers.
-      // Windows' "Natural" (neural) voices sound clearest; otherwise a male English voice, then any English voice.
-      const male = /david|guy|george|ryan|andrew|christopher|eric|male/i;
-      u.voice =
-        voices.find((v) => /natural/i.test(v.name) && male.test(v.name)) ??
-        voices.find((v) => male.test(v.name)) ??
-        voices[0] ??
-        null;
-      u.rate = 1;
-      u.pitch = 1;
-      u.volume = 0.7; // the greeting should not be louder than the room
-      window.speechSynthesis.speak(u);
-    };
-    const t = window.setTimeout(speak, 600);
-    return () => {
-      window.clearTimeout(t);
-      window.speechSynthesis.cancel();
-    };
-    // spoken once per visit: unmuting later does not repeat it
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [say]);
 
   // Next.js keeps this route's state when the visitor leaves (cacheComponents); start fresh on the next visit
   useLayoutEffect(
     () => () => {
       abort.current?.abort();
+      silence();
+      greeted.current = false; // greet again on the next visit
       setTurns([]);
       setDraft("");
     },
-    [],
+    [silence],
   );
 
   // keep the newest text in view
@@ -120,6 +107,9 @@ export default function IntelligenceView() {
       const id = nextId.current++;
       setTurns((all) => [...all, { id: userId, role: "user", content: q, state: "done" }, { id, role: "assistant", content: "", state: "streaming" }]);
       setDraft("");
+      silence(); // a new question interrupts the previous answer
+      begin();
+      let spoken = "";
 
       const ctrl = new AbortController();
       abort.current = ctrl;
@@ -145,8 +135,12 @@ export default function IntelligenceView() {
             if (!line) continue;
             const e = JSON.parse(line) as ChatEvent;
             if (e.type === "meta") patch(id, (t) => ({ ...t, sources: e.sources, provider: e.provider }));
-            else if (e.type === "delta") patch(id, (t) => ({ ...t, content: t.content + e.text }));
-            else if (e.type === "done") {
+            else if (e.type === "delta") {
+              patch(id, (t) => ({ ...t, content: t.content + e.text }));
+              spoken += e.text;
+              feed(spoken);
+            } else if (e.type === "done") {
+              feed(spoken, true);
               patch(id, (t) => ({ ...t, state: "done" }));
               finished = true;
             } else if (e.type === "error") {
@@ -162,11 +156,12 @@ export default function IntelligenceView() {
         patch(id, (t) => ({ ...t, state: "error", error: "AD Intelligence could not be reached. Please check the connection and ask again." }));
       }
     },
-    [streaming, turns],
+    [streaming, turns, silence, begin, feed],
   );
 
   const newConversation = () => {
     abort.current?.abort();
+    silence();
     setTurns([]);
     setDraft("");
     input.current?.focus();
@@ -180,7 +175,9 @@ export default function IntelligenceView() {
       ? last.content
         ? "answering"
         : "thinking"
-      : "ready";
+      : speaking
+        ? "speaking"
+        : "ready";
   const mock = turns.some((t) => t.provider === "mock") || status?.provider === "mock";
 
   return (
@@ -194,7 +191,7 @@ export default function IntelligenceView() {
           <p className={styles.subtitle}>Ask about the lab, or anything in AI and data science</p>
         </div>
         <div className={styles.controls}>
-          <button type="button" className={styles.control} onClick={() => setMuted((m) => !m)} aria-pressed={muted}>
+          <button type="button" className={styles.control} onClick={toggleMute} aria-pressed={muted}>
             <SoundIcon off={muted} />
             <span>{muted ? "Sound off" : "Sound on"}</span>
           </button>
@@ -214,6 +211,7 @@ export default function IntelligenceView() {
           {phase === "ready" && "Ready"}
           {phase === "thinking" && "Thinking…"}
           {phase === "answering" && "Answering…"}
+          {phase === "speaking" && "Speaking…"}
           {phase === "unavailable" && "Temporarily unavailable"}
         </p>
         {mock && (
@@ -300,6 +298,7 @@ export default function IntelligenceView() {
 // ---------------------------------------------------------------- an answer
 
 const KIND: Record<SourceKind, string> = {
+  overview: "Overview",
   room: "Space",
   person: "People",
   project: "Project",
@@ -310,8 +309,7 @@ const KIND: Record<SourceKind, string> = {
 function Answer({ turn: t, onRetry }: { turn: Turn; onRetry: () => void }) {
   const [open, setOpen] = useState(false);
   const blocks = parseBlocks(t.content);
-  const cited = new Set([...t.content.matchAll(/\[S(\d+)\]/g)].map((m) => Number(m[1])));
-  const sources = (t.sources ?? []).filter((s) => cited.has(s.n));
+  const sources = usedSources(t.content, t.sources ?? []);
 
   return (
     <div className={`${styles.turn} ${styles.assistant}`}>
@@ -375,6 +373,17 @@ function Answer({ turn: t, onRetry }: { turn: Turn; onRetry: () => void }) {
       )}
     </div>
   );
+}
+
+/**
+ * The records an answer actually used: the ones it cites with [S#], or, when the model forgot to cite, the ones it
+ * names. Records that were retrieved but not used are not shown, so an answer never claims an unrelated source.
+ */
+function usedSources(text: string, sources: Source[]): Source[] {
+  const cited = new Set([...text.matchAll(/[[(]S(\d+)[\])]/g)].map((m) => Number(m[1])));
+  if (cited.size) return sources.filter((s) => cited.has(s.n));
+  const lower = text.toLowerCase();
+  return sources.filter((s) => s.title.length >= 4 && lower.includes(s.title.toLowerCase()));
 }
 
 function Spans({ spans }: { spans: Span[] }) {

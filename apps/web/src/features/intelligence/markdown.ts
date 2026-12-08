@@ -12,7 +12,7 @@ export type Block = { t: "p"; spans: Span[]; general: boolean } | { t: "ul"; ite
 
 export function parseSpans(text: string): Span[] {
   const spans: Span[] = [];
-  const re = /\*\*(.+?)\*\*|`([^`]+)`|\[S(\d+)\]/g;
+  const re = /\*\*(.+?)\*\*|`([^`]+)`|[[(]S(\d+)[\])]/g; // small models sometimes write (S1)
   let at = 0;
   for (let m; (m = re.exec(text)); ) {
     if (m.index > at) spans.push({ t: "text", v: text.slice(at, m.index) });

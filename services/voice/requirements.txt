@@ -1,0 +1,3 @@
+# AD NEXUS voice service. Kokoro text-to-speech (Apache-2.0) through ONNX Runtime.
+# On the RTX workstation, onnxruntime-gpu can replace the CPU runtime that kokoro-onnx installs.
+kokoro-onnx==0.6.1

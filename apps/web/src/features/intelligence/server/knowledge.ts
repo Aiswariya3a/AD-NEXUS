@@ -67,6 +67,7 @@ export function docsFrom(space: SpaceContent | null, innovation: InnovationConte
         ["Room", p.room ? roomName.get(p.room) : null],
         ["Expertise", p.expertise.join(", ")],
         ["About", p.bio],
+        ["Refer to as", `${p.name.split(" ")[0]} (pronouns not recorded; use the name)`],
       ]),
     });
   }
@@ -128,6 +129,82 @@ export function docsFrom(space: SpaceContent | null, innovation: InnovationConte
     }
   }
   return docs;
+}
+
+const day = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/**
+ * Whole-department overviews, for questions that one record can't answer ("how many people work here?", "what are
+ * students building?", "what's coming up?"). Built from the same published content; `today` decides what is upcoming.
+ */
+export function overviewsFrom(space: SpaceContent | null, innovation: InnovationContent | null, pulse: PulseContent | null, today: string) {
+  const roomName = new Map((space?.rooms ?? []).map((r) => [r.id, r.name]));
+  const people = space?.people ?? [];
+  const projects = innovation?.projects ?? [];
+  const rooms = space?.rooms ?? [];
+  const items = pulse && !pulse.sample ? pulse.items.filter((i) => i.date) : [];
+  const upcoming = items.filter((i) => (i.endDate ?? i.date!) >= today).sort((a, b) => a.date!.localeCompare(b.date!));
+  const past = items.filter((i) => (i.endDate ?? i.date!) < today).sort((a, b) => b.date!.localeCompare(a.date!)).slice(0, 8);
+  const event = (i: (typeof items)[number]) =>
+    `- ${i.title} (${i.category}), ${i.endDate ? `${day(i.date!)} to ${day(i.endDate)}` : day(i.date!)}${i.venue ? `, ${i.venue}` : ""}`;
+
+  const doc = (id: string, title: string, text: string): KnowledgeDoc => ({ id: `overview:${id}`, kind: "overview", title, detail: null, text });
+  return {
+    people: people.length
+      ? doc(
+          "people",
+          "The AD team",
+          [
+            `Overview of the AD team: ${people.length} people.`,
+            `By role: ${[...Map.groupBy(people, (p) => p.designation || "Role not listed")].map(([role, list]) => `${list.length} ${role}`).join(", ")}.`,
+            ...people.map((p) => `- ${[p.name, p.designation, p.room ? roomName.get(p.room) : null].filter(Boolean).join(", ")}`),
+            "(This is the department's staff. Students appear on their projects, not here.)",
+          ].join("\n"),
+        )
+      : null,
+    projects: projects.length
+      ? doc("projects", "Student projects", [`Overview of student projects on the AD Innovation wall: ${projects.length} projects.`, ...projects.map((p) => `- ${p.title}`)].join("\n"))
+      : null,
+    rooms: rooms.length
+      ? doc(
+          "rooms",
+          "Rooms on the AD floor",
+          [
+            `Overview of the AD floor: ${rooms.length} rooms.`,
+            ...rooms.map((r) => `- ${[r.name, r.type, r.capacity ? `capacity ${r.capacity}` : null].filter(Boolean).join(", ")}`),
+          ].join("\n"),
+        )
+      : null,
+    events: doc(
+      "events",
+      "Department activities",
+      items.length
+        ? [
+            `Overview of department activities on AD Pulse. Today is ${day(today)}.`,
+            upcoming.length ? "Upcoming:" : "Upcoming: none listed.",
+            ...upcoming.map(event),
+            ...(past.length ? ["Recent:", ...past.map(event)] : []),
+          ].join("\n")
+        : "AD Pulse has no published department activities yet.",
+    ),
+  };
+}
+
+export type Overviews = ReturnType<typeof overviewsFrom>;
+
+const ASKS: [keyof Overviews, RegExp][] = [
+  ["people", /\b(people|staff|faculty|employees|engineers|everyone|ad team|the team|who works|who are|work here|work in)\b/i],
+  ["projects", /\b(projects|innovations|prototypes|building|built|make|making)\b/i],
+  ["rooms", /\b(rooms|spaces|floor|facilities|layout)\b/i],
+  ["events", /\b(events?|activities|happening|coming up|upcoming|workshops?|schedule|hackathons?|buildathons?)\b/i],
+];
+
+/** The overviews a broad question needs, by the words it uses. */
+export function overviewsFor(question: string, o: Overviews): KnowledgeDoc[] {
+  return ASKS.filter(([, re]) => re.test(question))
+    .map(([key]) => o[key])
+    .filter((d): d is KnowledgeDoc => d !== null);
 }
 
 export interface Knowledge {

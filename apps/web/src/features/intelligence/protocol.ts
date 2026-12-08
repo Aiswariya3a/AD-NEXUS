@@ -9,7 +9,7 @@ export interface ChatMessage {
 
 export type ProviderId = "mock" | "ollama";
 
-export type SourceKind = "room" | "person" | "project" | "publication" | "pulse";
+export type SourceKind = "overview" | "room" | "person" | "project" | "publication" | "pulse";
 
 /** A knowledge record an answer drew on, shown under the answer as "Sources". */
 export interface Source {
@@ -32,6 +32,8 @@ export interface Status {
   provider: ProviderId | null;
   /** "manual" when the master pinned a provider; "auto" when the server picks the healthy one */
   mode: "auto" | "manual";
+  /** whether answers can be spoken (the voice service is reachable) */
+  voice: boolean;
   suggestions: string[];
 }
 

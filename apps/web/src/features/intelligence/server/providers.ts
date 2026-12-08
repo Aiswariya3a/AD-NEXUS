@@ -75,7 +75,7 @@ export function ollamaProvider(url: string, model: string): Provider {
       const res = await fetch(`${base}/api/chat`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model, messages: buildMessages(history, docs), stream: true, options: { temperature: 0.3 } }),
+        body: JSON.stringify({ model, messages: buildMessages(history, docs), stream: true, options: { temperature: 0.2 } }),
         signal,
       });
       if (!res.ok || !res.body) throw new Error(`the model service answered ${res.status}`);

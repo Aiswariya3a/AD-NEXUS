@@ -120,6 +120,10 @@
 .answering .coreWrap {
   transform: scale(1.03);
 }
+/* speaking: a slow, steady pulse */
+.speaking .coreWrap {
+  animation: breathe 2.4s ease-in-out infinite;
+}
 .unavailable .coreWrap {
   opacity: 0.3;
   transform: scale(0.94);
@@ -143,7 +147,8 @@
   box-shadow: 0 0 10px var(--cyan);
 }
 .thinking .phaseDot,
-.answering .phaseDot {
+.answering .phaseDot,
+.speaking .phaseDot {
   animation: blink 1s ease-in-out infinite;
 }
 .unavailable .phase {
@@ -583,6 +588,7 @@ ul.general {
   .chip,
   .sourceList,
   .thinking .coreWrap,
+  .speaking .coreWrap,
   .phaseDot,
   .caret,
   .thinking span {

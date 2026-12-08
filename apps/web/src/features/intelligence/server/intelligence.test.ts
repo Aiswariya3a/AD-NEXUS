@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SpaceContent } from "../../ad-space/content/types";
 import type { PulseContent, PulseItem } from "../../pulse/content";
-import { docsFrom } from "./knowledge";
-import { GENERAL_LABEL, buildMessages, groundedQuestion, retrievalQueries } from "./policy";
+import { docsFrom, overviewsFor, overviewsFrom } from "./knowledge";
+import { GENERAL_LABEL, buildMessages, groundedQuestion, relevantTo, retrievalQueries } from "./policy";
 import { mockAnswer, selectProvider } from "./providers";
 import { buildIndex, search, tokenize, type KnowledgeDoc } from "./retrieve";
 
@@ -48,6 +48,20 @@ describe("knowledge base", () => {
     expect(docs.find((d) => d.id === "person:p1")!.detail).toBe("Mentor · Cohort A");
   });
 
+  it("gives broad questions an overview: everyone, every project, every room, what's coming up", () => {
+    const pulse: PulseContent = { version: 1, builtAt: "", sample: false, categoryOrder: [], items: [item, { ...item, id: "y", title: "Old talk", date: "2026-01-02" }] };
+    const o = overviewsFrom(space, null, pulse, "2026-12-08");
+    expect(o.people!.text).toContain("1 people");
+    expect(o.people!.text).toContain("- Asha K, Mentor, Cohort A");
+    expect(o.people!.text).toContain("By role: 1 Mentor.");
+    expect(o.projects).toBeNull(); // nothing published, nothing claimed
+    expect(o.events.text).toContain("Upcoming:\n- Open day (Events), 16 Jan 2027\nRecent:\n- Old talk (Events), 2 Jan 2026");
+    expect(overviewsFor("How many people work here?", o).map((d) => d.id)).toEqual(["overview:people"]);
+    expect(overviewsFor("What events are coming up?", o).map((d) => d.id)).toEqual(["overview:events"]);
+    expect(overviewsFor("Tell me about the breath analyser", o)).toEqual([]);
+    expect(overviewsFrom(null, null, null, "2026-12-08").events.text).toContain("no published department activities");
+  });
+
   it("never takes sample Pulse content as fact", () => {
     const pulse = (sample: boolean): PulseContent => ({ version: 1, builtAt: "", sample, categoryOrder: [], items: [item] });
     expect(docsFrom(null, null, pulse(true))).toHaveLength(0);
@@ -58,10 +72,17 @@ describe("knowledge base", () => {
 describe("answer policy", () => {
   it("grounds the latest question in numbered records and says when none matched", () => {
     expect(groundedQuestion("Q?", [doc("a", "T", "Fact")])).toContain("[S1]\nFact");
-    expect(groundedQuestion("Q?", [])).toContain("no AD NEXUS records matched");
+    expect(groundedQuestion("Q?", [])).toContain("No AD NEXUS records matched");
+    expect(groundedQuestion("Q?", [])).not.toContain("--- AD NEXUS records ---");
     const m = buildMessages([{ role: "user", content: "Hi" }], []);
     expect(m[0].role).toBe("system");
     expect(m[0].content).toContain(GENERAL_LABEL);
+  });
+
+  it("keeps only records that mention the whole topic of a what-is question", () => {
+    const docs = [doc("a", "Multimodal machine control", "A climbing rover."), doc("b", "Attack forecasting", "Machine learning on network traffic.")];
+    expect(relevantTo("What is machine learning?", docs).map((d) => d.id)).toEqual(["b"]);
+    expect(relevantTo("Tell me about the rover", docs)).toHaveLength(2); // other questions keep what search found
   });
 
   it("searches a short follow-up alone first, then with the question before it", () => {
@@ -105,6 +126,10 @@ describe("answer text", async () => {
       { t: "cite", n: 2 },
       { t: "text", v: " <i>x</i>" },
     ]);
+  });
+
+  it("reads (S1) as a citation too", () => {
+    expect(parseSpans("Fact (S1).")).toEqual([{ t: "text", v: "Fact " }, { t: "cite", n: 1 }, { t: "text", v: "." }]);
   });
 
   it("separates paragraphs and lists, and marks general knowledge with the list after it", () => {

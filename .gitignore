@@ -11,3 +11,7 @@ Thumbs.db
 .claude/
 # Content sources with personal data (master sheet, fill-in templates)
 /data/
+
+# Voice service: its Python environment and the downloaded Kokoro model files
+/services/voice/.venv/
+/services/voice/models/

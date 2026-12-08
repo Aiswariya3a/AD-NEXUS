@@ -108,8 +108,13 @@ The assistant runs inside this Next.js app (SPEC §11, decided 2026-12-07); ther
   - The **mock** provider is for laptop development and tests. It answers only by listing matching records, and the screen labels it "Development mode".
   - **Hosted inference is not wired in.** It needs authorisation to send department content to an outside provider (SPEC §5.2).
   - Nothing a visitor types is logged or stored.
+- **Voice:** answers and the greeting are spoken by Kokoro, an open-weight neural voice (Apache-2.0), served by `../../services/voice` next to Ollama.
+  - The app reaches it through `/api/intelligence/speak`; the browser never sees its address.
+  - `speech.ts` sends each finished sentence while the answer is still streaming, so speech starts early. Citations and Markdown are left out of what is spoken.
+  - Settings in `.env.local`: `VOICE_URL` (e.g. `http://localhost:8880`; unset means text only), `VOICE_NAME` (a Kokoro voice, default `am_michael`), `VOICE_SPEED` (0.7–1.3).
+  - If the voice service is down, the kiosk stays silent and the text still works.
 - **Screen:** `IntelligenceView.tsx` shows:
-  - a short greeting, spoken once on arrival through the browser's speech voice and always shown as text, with a mute control;
+  - a short greeting, spoken once on arrival and always shown as text, with a mute control;
   - suggested questions from current content;
   - streamed answers, with a small Sources label under each;
   - New conversation, which clears everything;

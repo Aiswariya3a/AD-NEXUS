@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { LIMITS, type ChatEvent, type ChatMessage } from "@/features/intelligence/protocol";
-import { loadKnowledge } from "@/features/intelligence/server/knowledge";
-import { asSources, retrievalQueries } from "@/features/intelligence/server/policy";
+import { loadKnowledge, overviewsFor, overviewsFrom } from "@/features/intelligence/server/knowledge";
+import { asSources, relevantTo, retrievalQueries } from "@/features/intelligence/server/policy";
 import { selectProvider } from "@/features/intelligence/server/providers";
 import { search, type KnowledgeDoc } from "@/features/intelligence/server/retrieve";
 
@@ -19,11 +19,17 @@ export async function POST(request: Request) {
     return events([{ type: "error", code: "unavailable", message: "AD Intelligence is temporarily unavailable." }], 503);
 
   const knowledge = await loadKnowledge();
-  let docs: KnowledgeDoc[] = [];
+  const today = new Date().toISOString().slice(0, 10);
+  let found: KnowledgeDoc[] = [];
   for (const q of retrievalQueries(history)) {
-    docs = search(knowledge.index, q).map((r) => r.doc);
-    if (docs.length) break;
+    found = search(knowledge.index, q).map((r) => r.doc);
+    if (found.length) break;
   }
+  const question = history[history.length - 1].content;
+  found = relevantTo(question, found);
+  // a broad question ("who works here?") gets the matching overview first, then at most two individual records
+  const overviews = overviewsFor(question, overviewsFrom(knowledge.space, knowledge.innovation, knowledge.pulse, today));
+  const docs = overviews.length ? [...overviews, ...found.slice(0, 2)] : found;
   const encoder = new TextEncoder();
   const line = (e: ChatEvent) => encoder.encode(`${JSON.stringify(e)}\n`);
 
