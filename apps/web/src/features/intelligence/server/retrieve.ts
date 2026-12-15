@@ -17,7 +17,9 @@ const STOP = new Set(
   (
     "a an and are as at be but by can could did do does for from has have how i if in into is it its me my of on or " +
     "our please s so tell than that the their them then there these they this to us was we were what when where " +
-    "which who whom why will with would you your about any some show give know more"
+    "which who whom why will with would you your about any some show give know more " +
+    // words true of every record: matching on them alone finds unrelated records ("does the AD department have a club?")
+    "ad nexus department dept lab kgisl college school innovation"
   ).split(" "),
 );
 

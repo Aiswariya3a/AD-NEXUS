@@ -8,6 +8,7 @@ import { MOTION } from "@/lib/tokens";
 import type { SceneModel } from "../ad-space/geometry/build";
 import { loadAdSpace } from "../ad-space/geometry/load";
 import { useExperience, useIdleHold } from "../shell/ExperienceShell";
+import { PICK_HOLD_MS, PICK_SWEEP, pickSequence } from "../shell/show";
 import ModuleIcon from "./ModuleIcon";
 import { MODULES, type ModuleEntry } from "./modules";
 import styles from "./Home.module.css";
@@ -30,15 +31,16 @@ export default function HomeView() {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const webgl = useWebGL();
-  const { arrivals, inStandby } = useExperience();
+  const { arrivals, pick } = useExperience();
   const [modelState, setModelState] = useState<ModelState>({ kind: "loading" });
   const [selected, setSelected] = useState<ModuleEntry["id"] | null>(null);
   const [entering, setEntering] = useState<string | null>(null);
   const [touching, setTouching] = useState(false); // the orbit stops under the visitor's finger
   useIdleHold(entering !== null);
 
-  // the intro plays on each arrival from standby, or on mount when standby is not up
-  const introToken = arrivals > 0 ? arrivals : inStandby ? null : 0;
+  // the intro plays on mount and each time the show comes back to the homepage
+  const introToken = arrivals;
+  const [landed, setLanded] = useState(false); // the show's pick has settled on its module
 
   useEffect(() => {
     let cancelled = false;
@@ -145,6 +147,30 @@ export default function HomeView() {
     [entering, reducedMotion, router],
   );
 
+  // ---- the self-running show: the highlight sweeps round the symbols, slows, lands on the next module and opens it
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+  useEffect(() => {
+    const target = MODULES.find((m) => m.id === pick);
+    if (!target?.href) return;
+    const href = target.href;
+    const sequence = reducedMotion ? [target.id] : pickSequence(MODULES.map((m) => m.id), target.id);
+    const timers: number[] = [];
+    let at = reducedMotion ? 1500 : 2600; // let the homepage's entrance play first
+    sequence.forEach((id, i) => {
+      timers.push(window.setTimeout(() => setSelected(id), at));
+      at += reducedMotion ? 0 : PICK_SWEEP[i];
+    });
+    timers.push(window.setTimeout(() => setLanded(true), at));
+    timers.push(window.setTimeout(() => openRef.current(href), at + PICK_HOLD_MS));
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      setLanded(false);
+    };
+  }, [pick, reducedMotion]);
+
   const touchSymbol = (m: ModuleEntry) => {
     setSelected(m.id);
     if (m.href) open(m.href);
@@ -152,7 +178,6 @@ export default function HomeView() {
 
   const rootClass = [
     styles.home,
-    introToken === null ? styles.waiting : "",
     entering === "/space" ? styles.diving : entering ? styles.leaving : "",
   ].join(" ");
 
@@ -172,7 +197,7 @@ export default function HomeView() {
       <div className={styles.vignette} aria-hidden="true" />
 
       {/* the DOM layer replays its entrance whenever the intro plays */}
-      <div key={introToken ?? "waiting"} className={styles.layer} ref={stage} data-backdrop="true">
+      <div key={introToken} className={styles.layer} ref={stage} data-backdrop="true">
         <svg className={styles.orbit} aria-hidden="true">
           <ellipse ref={track} className={styles.track} />
           <line ref={link} className={selected ? `${styles.link} ${styles.linkOn}` : styles.link} />
@@ -201,6 +226,7 @@ export default function HomeView() {
 
         {MODULES.map((m, i) => {
           const isSelected = selected === m.id;
+          const settled = !pick || landed; // during the show's sweep the symbols light up without "Opening…"
           return (
             <div
               key={m.id}
@@ -226,21 +252,19 @@ export default function HomeView() {
                 <div className={styles.symbolLabel} aria-hidden="true">
                   <span className={styles.symbolName}>{m.label}</span>
                   {isSelected && !m.href && <span className={styles.symbolHint}>Coming soon · not built yet</span>}
-                  {isSelected && m.href && <span className={styles.symbolHint}>Opening…</span>}
+                  {isSelected && m.href && settled && <span className={styles.symbolHint}>Opening…</span>}
                 </div>
               </div>
             </div>
           );
         })}
       </div>
-      {introToken !== null && (
-        <p key={`hint-${introToken}`} className={styles.hint}>
-          <span className={styles.hintLine} aria-hidden="true" />
-          <span className={styles.hintTouch} aria-hidden="true" />
-          <span className={styles.hintText}>Touch a module to explore</span>
-          <span className={`${styles.hintLine} ${styles.hintLineEnd}`} aria-hidden="true" />
-        </p>
-      )}
+      <p key={`hint-${introToken}`} className={styles.hint}>
+        <span className={styles.hintLine} aria-hidden="true" />
+        <span className={styles.hintTouch} aria-hidden="true" />
+        <span className={styles.hintText}>Touch a module to explore</span>
+        <span className={`${styles.hintLine} ${styles.hintLineEnd}`} aria-hidden="true" />
+      </p>
       <div className={styles.flash} aria-hidden="true" />
     </main>
   );

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/browser";
 import BackHome from "../shell/BackHome";
-import { useIdleHold } from "../shell/ExperienceShell";
+import { useExperience, useIdleHold } from "../shell/ExperienceShell";
 import HudCore from "../standby/HudCore";
 import { parseBlocks, type Span } from "./markdown";
 import { useSpeaker } from "./speech";
@@ -22,6 +22,7 @@ interface Turn {
   state: "streaming" | "done" | "error";
   sources?: Source[];
   provider?: ProviderId;
+  general?: boolean;
   error?: string;
 }
 
@@ -43,11 +44,13 @@ export default function IntelligenceView() {
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  const { speaking, muted, toggleMute, say, begin, feed, stop: silence } = useSpeaker();
+  const voice = Boolean(status?.voice && status.available);
+  const { speaking, muted, toggleMute, say, begin, feed, stop: silence } = useSpeaker(voice);
   const greeted = useRef(false);
 
   const streaming = turns.some((t) => t.state === "streaming");
   useIdleHold(streaming || speaking); // the kiosk never leaves mid-answer (SPEC 4.4)
+  const { showing } = useExperience();
 
   // ---- availability and today's suggestions
   useEffect(() => {
@@ -56,11 +59,7 @@ export default function IntelligenceView() {
       fetch("/api/intelligence/status", { cache: "no-store" })
         .then((r) => r.json() as Promise<Status>)
         .then((s) => {
-          if (cancelled) return;
-          setStatus(s);
-          // the short spoken greeting, once per visit (SPEC 5.4); the text is always on screen
-          if (!greeted.current && s.voice) say(GREETING); // say() is silent when muted
-          greeted.current = true;
+          if (!cancelled) setStatus(s);
         })
         .catch(
           () =>
@@ -73,7 +72,15 @@ export default function IntelligenceView() {
       cancelled = true;
       window.clearInterval(id);
     };
-  }, [say]);
+  }, []);
+
+  // the short spoken greeting, once per visit, decided on the first status (SPEC 5.4); the text is always on screen.
+  // An effect, so the speaker already knows the voice is available; say() is silent when muted.
+  useEffect(() => {
+    if (!status || greeted.current || showing) return; // during the show it waits for the visitor's first touch
+    greeted.current = true;
+    if (voice) say(GREETING);
+  }, [status, voice, say, showing]);
 
   // Next.js keeps this route's state when the visitor leaves (cacheComponents); start fresh on the next visit
   useLayoutEffect(
@@ -134,7 +141,7 @@ export default function IntelligenceView() {
             buffer = buffer.slice(nl + 1);
             if (!line) continue;
             const e = JSON.parse(line) as ChatEvent;
-            if (e.type === "meta") patch(id, (t) => ({ ...t, sources: e.sources, provider: e.provider }));
+            if (e.type === "meta") patch(id, (t) => ({ ...t, sources: e.sources, provider: e.provider, general: e.general }));
             else if (e.type === "delta") {
               patch(id, (t) => ({ ...t, content: t.content + e.text }));
               spoken += e.text;
@@ -191,10 +198,12 @@ export default function IntelligenceView() {
           <p className={styles.subtitle}>Ask about the lab, or anything in AI and data science</p>
         </div>
         <div className={styles.controls}>
-          <button type="button" className={styles.control} onClick={toggleMute} aria-pressed={muted}>
-            <SoundIcon off={muted} />
-            <span>{muted ? "Sound off" : "Sound on"}</span>
-          </button>
+          {voice && ( // no sound control when there is no voice to control
+            <button type="button" className={styles.control} onClick={toggleMute} aria-pressed={muted}>
+              <SoundIcon off={muted} />
+              <span>{muted ? "Sound off" : "Sound on"}</span>
+            </button>
+          )}
           <button type="button" className={styles.control} onClick={newConversation} disabled={!turns.length}>
             <NewIcon />
             <span>New conversation</span>
@@ -310,6 +319,8 @@ function Answer({ turn: t, onRetry }: { turn: Turn; onRetry: () => void }) {
   const [open, setOpen] = useState(false);
   const blocks = parseBlocks(t.content);
   const sources = usedSources(t.content, t.sources ?? []);
+  // marked by the server when the model didn't label it itself: the whole answer is general knowledge
+  const wholeGeneral = Boolean(t.general && t.content && !blocks.some((b) => b.general));
 
   return (
     <div className={`${styles.turn} ${styles.assistant}`}>
@@ -320,7 +331,8 @@ function Answer({ turn: t, onRetry }: { turn: Turn; onRetry: () => void }) {
           <span />
         </p>
       )}
-      <div className={styles.answer}>
+      <div className={`${styles.answer} ${wholeGeneral ? styles.general : ""}`}>
+        {wholeGeneral && <span className={styles.generalTag}>General knowledge</span>}
         {blocks.map((b, i) =>
           b.t === "p" ? (
             <p key={i} className={b.general ? styles.general : undefined}>

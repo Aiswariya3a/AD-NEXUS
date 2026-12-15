@@ -77,6 +77,18 @@ export default function PulseView() {
     if (d.moved && e.pointerType === "mouse") board.current.scrollLeft = d.left - dx;
   };
   const endDrag = () => window.setTimeout(() => (drag.current = null), 0); // after the click that follows
+
+  // "swipe to see more" only when there is more: with a few items everything already fits
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    const el = board.current;
+    if (!el) return;
+    const measure = () => setScrollable(el.scrollWidth > el.clientWidth + 1);
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    for (const child of el.children) ro.observe(child);
+    return () => ro.disconnect();
+  }, [data]);
   const touch = (i: PulseItem) => {
     if (drag.current?.moved) return; // a swipe over an item is not a touch on it
     setOpenId(i.id);
@@ -163,7 +175,7 @@ export default function PulseView() {
       {data.items.length > 0 && !open && (
         <p className={styles.hint}>
           <span className={styles.hintLine} aria-hidden="true" />
-          <span>Touch an item to read more · swipe to see more</span>
+          <span>Touch an item to read more{scrollable ? " · swipe to see more" : ""}</span>
           <span className={`${styles.hintLine} ${styles.hintLineEnd}`} aria-hidden="true" />
         </p>
       )}

@@ -704,3 +704,46 @@
       "side";
   }
 }
+
+/* the self-running show's showcase: a project's demo film, large, while the wall drifts on behind it */
+.showcase {
+  width: clamp(480px, 46vw, 1500px);
+  pointer-events: none;
+}
+.nowShowing {
+  position: absolute;
+  z-index: 2;
+  top: clamp(10px, 0.8vw, 26px);
+  left: clamp(10px, 0.8vw, 26px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  border: 1px solid rgba(103, 232, 249, 0.5);
+  background: rgba(6, 18, 38, 0.72);
+  color: var(--cyan);
+  font-size: clamp(11px, 0.7vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.nowShowing::before {
+  content: "";
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  animation: nowPulse 1.6s ease-in-out infinite;
+}
+@keyframes nowPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nowShowing::before {
+    animation: none;
+  }
+}

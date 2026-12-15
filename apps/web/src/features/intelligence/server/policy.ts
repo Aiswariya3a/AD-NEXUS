@@ -78,6 +78,16 @@ export function relevantTo(question: string, docs: KnowledgeDoc[]): KnowledgeDoc
   });
 }
 
+const TECH = /\b(?:ai|artificial intelligence|machine learning|ml|deep learning|neural|networks?|llms?|language models?|gpt|transformers?|data science|data|datasets?|statistics|algorithms?|python|java(?:script)?|programming|code|coding|software|computer vision|nlp|cloud|database|sql|blockchain|internet|cyber ?security|iot|chatbots?|models?)\b/i;
+
+/** Questions about the department itself are never general knowledge, even when they mention AI ("is there an AI club?"). */
+const ABOUT_US = /\b(?:AD|NEXUS|KGiSL)\b|\b(?:your|department|dept|labs?|here|college|campus|clubs?|students?|staff|faculty|team|rooms?|events?|projects?)\b/i;
+
+/** A general question about AI, data science or technology, answered from general knowledge when no records match. */
+export function isGeneralQuestion(question: string): boolean {
+  return !ABOUT_US.test(question) && (TECH.test(question) || DEFINITION.test(question));
+}
+
 const REFERS_BACK = /\b(it|its|this|that|these|those|they|them|their|he|him|his|she|her|more|elaborate|simpl\w*|explain|why|how so)\b/i;
 
 /**

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/browser";
 import BackHome from "../shell/BackHome";
+import { useExperience } from "../shell/ExperienceShell";
 import { EMPTY_INNOVATION, displayUrl, lead, loadInnovation, type InnovationContent, type Project } from "./content";
 import ProjectArt from "./ProjectArt";
 import styles from "./Innovation.module.css";
@@ -11,6 +12,10 @@ const DRIFT_PX_PER_S = 22; // slow cinematic drift of the wall
 const SPOT_MS = 7000; // each spotlit card plays its demo loop this long, then the next card on screen takes over
 const RESUME_AFTER_MS = 6000; // the drift resumes this long after the visitor's last touch
 const DRAG_THRESHOLD_PX = 10; // more movement than this is a swipe, not a touch on a card
+// during the self-running show a project's demo film comes up large every so often while the wall drifts on
+const SHOWCASE_FIRST_MS = 12_000;
+const SHOWCASE_PLAY_MS = 30_000;
+const SHOWCASE_GAP_MS = 15_000;
 
 /**
  * AD Innovation (SPEC 7, DESIGN.md §12): a curated cinematic wall of student projects. The wall drifts slowly and
@@ -22,6 +27,8 @@ export default function InnovationView() {
   const [content, setContent] = useState<InnovationContent | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
+  const { showing } = useExperience();
+  const [showcaseId, setShowcaseId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,7 +99,58 @@ export default function InnovationView() {
     return () => cancelAnimationFrame(raf);
   }, [paused, looping]);
 
-  // ---- the spotlight: one card on screen at a time wakes up and plays its silent demo loop
+  // ---- every card on screen plays its silent demo loop (they are small: 960x540, under 100 KB each)
+  const [onScreen, setOnScreen] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    const v = viewport.current;
+    if (!v || reducedMotion) return;
+    const io = new IntersectionObserver(
+      (entries) =>
+        setOnScreen((cur) => {
+          const next = new Set(cur);
+          for (const e of entries) {
+            const key = (e.target as HTMLElement).dataset.spot!;
+            if (e.isIntersecting) next.add(key);
+            else next.delete(key);
+          }
+          return next;
+        }),
+      { root: v, threshold: 0.2 },
+    );
+    v.querySelectorAll("[data-spot]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [projects.length, looping, reducedMotion]);
+
+  // ---- the showcase: while the show runs, one project's demo film at a time comes up large, then the next
+  const showcased = showing ? (projects.find((p) => p.id === showcaseId) ?? null) : null;
+  const films = useMemo(() => projects.filter((p) => p.video), [projects]);
+  const nextFilm = useRef(0);
+  useEffect(() => {
+    if (!showing || !films.length) return;
+    let id = 0;
+    const open = () => {
+      setShowcaseId(films[nextFilm.current++ % films.length].id);
+      id = window.setTimeout(close, SHOWCASE_PLAY_MS);
+    };
+    const close = () => {
+      setShowcaseId(null);
+      id = window.setTimeout(open, SHOWCASE_GAP_MS);
+    };
+    id = window.setTimeout(open, SHOWCASE_FIRST_MS);
+    return () => window.clearTimeout(id);
+  }, [showing, films]);
+  // a touch ends the show: the film on screen stays, as an ordinary preview the visitor can open
+  const lastShowcase = useRef<string | null>(null);
+  useEffect(() => {
+    if (showing) lastShowcase.current = showcaseId;
+    else if (lastShowcase.current) {
+      setSelectedId((cur) => cur ?? lastShowcase.current);
+      lastShowcase.current = null;
+      setShowcaseId(null);
+    }
+  }, [showing, showcaseId]);
+
+  // ---- the spotlight: one card on screen at a time is lit, so the eye has somewhere to go
   const [spotKey, setSpot] = useState<string | null>(null); // "copy:id"
   const spot = paused ? null : spotKey; // nothing is spotlit while a project is open or motion is reduced
   useEffect(() => {
@@ -185,7 +243,7 @@ export default function InnovationView() {
                   style={{ animationDelay: `${Math.min(i, 14) * 70}ms` }}
                   onClick={() => touchCard(p)}
                 >
-                  <Media project={p} play={((p.featured && copy === 0) || spot === `${copy}:${p.id}`) && !reducedMotion} />
+                  <Media project={p} play={(onScreen.has(`${copy}:${p.id}`) || spot === `${copy}:${p.id}`) && !reducedMotion} />
                   {spot === `${copy}:${p.id}` && <span className={styles.spotBar} aria-hidden="true" />}
                   <span className={styles.cardShade} aria-hidden="true" />
                   <span className={styles.cardTop}>
@@ -202,12 +260,29 @@ export default function InnovationView() {
         </div>
       </div>
 
-      {projects.length > 0 && !selected && (
+      {projects.length > 0 && !selected && !showcased && (
         <p className={styles.hint}>
           <span className={styles.hintLine} aria-hidden="true" />
           <span>Touch a project to explore · swipe to move the wall</span>
           <span className={`${styles.hintLine} ${styles.hintLineEnd}`} aria-hidden="true" />
         </p>
+      )}
+
+      {showcased && !selected && (
+        <aside key={showcased.id} className={`${styles.preview} ${styles.showcase}`} aria-label={`Now showing: ${showcased.title}`}>
+          <div className={styles.previewMedia}>
+            <Media project={showcased} play={!reducedMotion} film />
+            <span className={styles.nowShowing}>Now showing</span>
+          </div>
+          <div className={styles.previewBody}>
+            <p className={styles.kicker}>
+              {showcased.teamId}
+              {showcased.domain ? ` · ${showcased.domain}` : ""}
+            </p>
+            <h2 className={styles.previewTitle}>{showcased.title}</h2>
+            {showcased.contributors.length > 0 && <p className={styles.previewTeam}>{showcased.contributors.join(" · ")}</p>}
+          </div>
+        </aside>
       )}
 
       {selected && !presenting && (
@@ -366,7 +441,9 @@ function Presentation({
 }
 
 /** The project's picture: the demo loop when playing, else its still, else generated art. */
-function Media({ project: p, play }: { project: Project; play: boolean }) {
+function Media({ project: p, play, film = false }: { project: Project; play: boolean; film?: boolean }) {
+  if (film && p.video && play) // the demo film itself, silent: it plays to the room, not to a visitor
+    return <video className={styles.media} src={p.video} poster={p.image ?? undefined} autoPlay muted playsInline preload="auto" />;
   if (p.loop && play)
     return <video className={styles.media} src={p.loop} poster={p.image ?? undefined} autoPlay muted loop playsInline preload="none" />;
   if (p.image)

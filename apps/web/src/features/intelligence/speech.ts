@@ -72,20 +72,29 @@ export function nextChunks(text: string, from: number, final: boolean): { chunks
   return { chunks, next: from + consumed };
 }
 
-/** Plays spoken chunks in order. `stop()` silences it at once and drops everything queued; muting also stops it. */
-export function useSpeaker() {
+/**
+ * Plays spoken chunks in order. `stop()` silences it at once and drops everything queued; muting also stops it.
+ * While `available` is false (the voice service is down) nothing is requested at all.
+ */
+export function useSpeaker(available: boolean) {
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
   const generation = useRef(0);
-  const queue = useRef<Promise<Blob | null>[]>([]);
+  const queue = useRef<string[]>([]); // chunks waiting to be synthesised
+  const ahead = useRef<Promise<Blob | null> | null>(null); // the next chunk's audio, being synthesised
   const playing = useRef(false);
   const current = useRef<{ audio: HTMLAudioElement; finish: () => void } | null>(null);
   const position = useRef(0);
   const mutedRef = useRef(false);
+  const availableRef = useRef(available);
+  useEffect(() => {
+    availableRef.current = available;
+  }, [available]);
 
   const stop = useCallback(() => {
     generation.current++;
     queue.current = [];
+    ahead.current = null;
     playing.current = false;
     position.current = 0;
     current.current?.audio.pause();
@@ -101,13 +110,28 @@ export function useSpeaker() {
   }, [stop]);
   useEffect(() => stop, [stop]); // leaving the page silences it
 
+  /*
+   * Audio is asked for one chunk ahead of what is playing, never all at once: the voice service works through
+   * requests one at a time, and a long answer's last sentences would otherwise time out waiting in its queue.
+   */
+  const fill = useCallback(() => {
+    if (ahead.current || !queue.current.length) return;
+    const text = queue.current.shift()!;
+    ahead.current = fetch("/api/intelligence/speak", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) })
+      .then((r) => (r.ok ? r.blob() : null))
+      .catch(() => null);
+  }, []);
+
   const pump = useCallback(async (gen: number) => {
     if (playing.current) return;
     playing.current = true;
     setSpeaking(true);
-    while (queue.current.length && generation.current === gen) {
-      const blob = await queue.current.shift()!;
+    for (fill(); ahead.current && generation.current === gen; fill()) {
+      const pending = ahead.current;
+      ahead.current = null;
+      const blob = await pending;
       if (generation.current !== gen) return;
+      fill(); // synthesise the next chunk while this one plays
       if (!blob) continue;
       const url = URL.createObjectURL(blob);
       await new Promise<void>((finish) => {
@@ -124,21 +148,16 @@ export function useSpeaker() {
       current.current = null;
       setSpeaking(false);
     }
-  }, []);
+  }, [fill]);
 
   const enqueue = useCallback(
     (chunks: string[]) => {
-      if (mutedRef.current || !chunks.length) return;
-      const gen = generation.current;
-      for (const text of chunks)
-        queue.current.push(
-          fetch("/api/intelligence/speak", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) })
-            .then((r) => (r.ok ? r.blob() : null))
-            .catch(() => null),
-        );
-      void pump(gen);
+      if (mutedRef.current || !availableRef.current || !chunks.length) return;
+      queue.current.push(...chunks);
+      if (playing.current) fill(); // arriving while a chunk plays: get the next one ready
+      void pump(generation.current);
     },
-    [pump],
+    [pump, fill],
   );
 
   /** Say a whole text now, after anything already queued. */

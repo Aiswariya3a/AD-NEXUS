@@ -120,6 +120,8 @@ When the display is inactive:
 - A short greeting audio may accompany the transition.
 - Avoid a long boot sequence.
 
+*Updated 2026-12-15 (user decision): the standby screen above is replaced by a self-running show.* While nobody is using the kiosk, the homepage picks each module in turn (a highlight sweeps round the orbiting symbols and lands on one, in a fixed order, not at random), opens it and lets it play, then returns to the homepage and picks the next. Order and default durations: AD Innovation 15 minutes, AD Pulse 3, AD Space 3, AD Intelligence 2 (one constant, `features/shell/show.ts`). During AD Innovation the wall plays every on-screen demo loop and, every so often, shows one project's demo film large and silent. A touch anywhere stops the show and leaves the visitor on whatever is showing, ready to use. The show also starts when the kiosk opens.
+
 ## 4.2 Homepage
 
 The homepage is a minimal spatial launch environment.
@@ -143,10 +145,10 @@ Elements:
 
 ## 4.4 Inactivity and session reset
 - After 2 minutes of inactivity, return to homepage.
-- After one additional minute of inactivity, enter standby.
+- After one additional minute of inactivity, start the self-running show (§4.1).
 - Do not interrupt an active AI response, an in-progress transition, or visitor input that has not been submitted.
 - Do not discard an unsent AI question.
-- When entering standby, reset temporary visitor interaction state.
+- When the show starts, reset temporary visitor interaction state.
 - New Conversation in AD Intelligence immediately clears visible conversation and temporary conversational context; it does not erase separately retained analytics.
 - The user has not specified a persistent session identity; do not introduce one.
 
@@ -740,9 +742,8 @@ No numeric performance budget or target frame rate has been approved yet; measur
 # 14. Acceptance criteria by module
 
 ## Homepage and standby
-- Standby shows the approved geometric core and small wordmark.
-- Touch activates without requiring a button.
-- Activation reconstructs the homepage.
+- ~~Standby shows the approved geometric core and small wordmark.~~ Superseded 2026-12-15: the self-running show (§4.1) runs while the kiosk is idle.
+- Touch stops the show without requiring a button, leaving the visitor on the screen showing.
 - Four module symbols remain visible on homepage.
 - Central model opens AD Space.
 - No dashboard cards or feeds appear on homepage.
@@ -778,7 +779,7 @@ No numeric performance budget or target frame rate has been approved yet; measur
 ## AD Space
 - Geometry is based on approved floor plan and references.
 - Entire floor appears in isometric cutaway.
-- All four layers can be independently toggled and combined.
+- All three layers (§8.4) can be independently toggled and combined.
 - Room selection highlights and can focus the camera.
 - Contextual panels stay associated with selected room.
 - Reset restores full-floor view and clears layers/panels.
@@ -789,7 +790,7 @@ No numeric performance budget or target frame rate has been approved yet; measur
 - Failed sync preserves last-known-good cache.
 - Backend unavailability is communicated honestly.
 - No blank-screen failure.
-- Standby does not interrupt active input or responses.
+- The show does not start over active input or responses.
 - Offline behaviour matches actual available local services and cached assets.
 
 # 15. Open decisions and required inputs

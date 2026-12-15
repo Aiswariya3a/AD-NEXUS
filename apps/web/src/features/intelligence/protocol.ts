@@ -7,7 +7,7 @@ export interface ChatMessage {
   content: string;
 }
 
-export type ProviderId = "mock" | "ollama";
+export type ProviderId = "mock" | "ollama" | "kiosk"; // kiosk: answered from the records directly
 
 export type SourceKind = "overview" | "room" | "person" | "project" | "publication" | "pulse";
 
@@ -22,7 +22,8 @@ export interface Source {
 
 /** One line of the streamed answer (newline-delimited JSON). */
 export type ChatEvent =
-  | { type: "meta"; provider: ProviderId; sources: Source[] }
+  /** `general`: no department records matched a general AI or technology question, so the whole answer is general knowledge. */
+  | { type: "meta"; provider: ProviderId; sources: Source[]; general: boolean }
   | { type: "delta"; text: string }
   | { type: "done" }
   | { type: "error"; code: "unavailable" | "failed" | "invalid"; message: string };

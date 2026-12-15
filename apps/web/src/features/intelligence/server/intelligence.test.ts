@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SpaceContent } from "../../ad-space/content/types";
 import type { PulseContent, PulseItem } from "../../pulse/content";
 import { docsFrom, overviewsFor, overviewsFrom } from "./knowledge";
-import { GENERAL_LABEL, buildMessages, groundedQuestion, relevantTo, retrievalQueries } from "./policy";
+import { GENERAL_LABEL, buildMessages, groundedQuestion, isGeneralQuestion, relevantTo, retrievalQueries } from "./policy";
 import { mockAnswer, selectProvider } from "./providers";
 import { buildIndex, search, tokenize, type KnowledgeDoc } from "./retrieve";
 
@@ -77,6 +77,14 @@ describe("answer policy", () => {
     const m = buildMessages([{ role: "user", content: "Hi" }], []);
     expect(m[0].role).toBe("system");
     expect(m[0].content).toContain(GENERAL_LABEL);
+  });
+
+  it("tells general technology questions from questions about the department", () => {
+    expect(isGeneralQuestion("What is a neural network?")).toBe(true);
+    expect(isGeneralQuestion("How do large language models work?")).toBe(true);
+    expect(isGeneralQuestion("Is there an AI club?")).toBe(false);
+    expect(isGeneralQuestion("Does the AD department have a robotics club?")).toBe(false);
+    expect(isGeneralQuestion("hi")).toBe(false);
   });
 
   it("keeps only records that mention the whole topic of a what-is question", () => {

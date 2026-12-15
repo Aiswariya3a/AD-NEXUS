@@ -590,6 +590,9 @@ ul.general {
   .thinking .coreWrap,
   .speaking .coreWrap,
   .phaseDot,
+  .thinking .phaseDot,
+  .answering .phaseDot,
+  .speaking .phaseDot,
   .caret,
   .thinking span {
     animation: none;
