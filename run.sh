@@ -36,10 +36,10 @@ export PORT="${PORT:-3000}"
 log()  { printf '\033[36m[run]\033[0m %s\n' "$*"; }
 warn() { printf '\033[33m[run]\033[0m %s\n' "$*" >&2; }
 
-# Read one value from .env.local without exporting the whole file.
+# Read one value from .env.local without exporting the whole file (empty when unset).
 env_value() {
   [ -f "$ENV_FILE" ] || return 0
-  grep -E "^[[:space:]]*$1=" "$ENV_FILE" | tail -n 1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^["'\'']//' -e 's/["'\'']$//'
+  { grep -E "^[[:space:]]*$1=" "$ENV_FILE" || true; } | tail -n 1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^["'\'']//' -e 's/["'\'']$//'
 }
 
 # ---- checks ---------------------------------------------------------------
