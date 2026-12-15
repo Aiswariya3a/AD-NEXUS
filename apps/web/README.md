@@ -20,8 +20,8 @@ npm run build && npm start
 - `/innovation`: AD Innovation (`src/features/innovation/`).
 - `/space`: AD Space (`src/features/ad-space/`).
 - **Shell** (`src/features/shell/`): it wraps every page from the root layout.
-  - **Standby:** it owns standby (`src/features/standby/`), an SVG HUD core over drifting particles. A touch spins the rings up and they burst into light. The kiosk opens in standby on `/`.
-  - **Inactivity rules:** back to the homepage after 2 minutes, then standby after 1 more minute. Entering standby clears all temporary visitor state.
+  - **Self-running show** (`show.ts`, replacing the old standby screen): while the kiosk is idle, the homepage picks each module in turn, opens it and lets it play (AD Innovation 15 minutes, AD Pulse 3, AD Space 3, AD Intelligence 2), then picks the next. A touch anywhere stops the show and leaves the visitor on the screen showing. The kiosk opens with the show running.
+  - **Inactivity rules:** back to the homepage after 2 minutes, then the show starts after 1 more minute. Starting the show clears all temporary visitor state.
   - **Holds:** typed-but-unsent text holds the timers. Future modules can hold them with `useIdleHold(true)`, for example while an AI answer is still arriving.
 - **Reduced motion:** with reduced motion on, the activation, orbit and turning model are skipped or held still.
 
